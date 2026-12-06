@@ -1,27 +1,11 @@
 # Jellyfin + *arr stack for WSL
 
-This repository recreates the reusable service and plugin setup from a working Jellyfin/*arr stack. It keeps the non-secret settings and automates internal wiring while leaving account credentials, API keys, public hostnames, and machine-specific paths to the person installing it.
+## Requirements
 
-It uses the official Moonbase plugin and the Moonfin web app that Moonbase serves. No Moonfin client build or Moonbase fork is included in this repository.
+- WSL 2 with Docker Desktop WSL integration or Docker Engine and Compose installed in the WSL distribution.
+- Keep this checkout and media on WSL's Linux filesystem. Do not use `/mnt/c` or other Windows-mounted paths; setup rejects them.
 
-## What is included
-
-- Jellyfin, Gluetun, qBittorrent, Sonarr, Radarr, Bazarr, Prowlarr, FlareSolverr, Jellyseerr, Maintainerr, EpiSeerr, Caddy, DeUnhealth, and Tdarr.
-- Shared `/data` paths for downloads and media, with Sonarr/Radarr quality profiles and size limits copied as portable settings.
-- The existing public Prowlarr indexer set and a minimum-seeder preference of five. Private tracker accounts are not included.
-- Jellyfin plugin catalog entries and settings templates for AutoScan, Custom Tabs, Imported Version Priority, Intro Skipper, Merge Versions, Moonbase, Open Subtitles, Seerr Discover, SeerrStream, TorrentStream, and SubBuzz.
-- English external subtitle defaults. Provider/API credentials are blank and are entered by the installer.
-- Automatic generation of local credentials and automatic linking of Prowlarr, Sonarr, Radarr, qBittorrent, Bazarr, Jellyseerr, Maintainerr, and the Jellyfin plugins that need internal connections.
-- Optional Caddy reverse proxy and optional NVIDIA device support.
-- Portable EpiSeerr and Tdarr settings, plus the two Maintainerr “leaving soon” rule definitions from the source setup.
-
-The repository does not contain live app databases, media, users, watch history, request history, source-server IDs, VPN credentials, API keys, private tracker credentials, or custom Moonfin/Moonbase binaries.
-
-## WSL prerequisites
-
-Use WSL 2 with Docker Desktop's WSL integration or Docker Engine plus the Compose plugin inside the same WSL distribution. Do not keep this checkout or media on `/mnt/c` or another Windows-mounted drive. WSL's Linux filesystem supports the ownership, permissions, and hardlinks the *arr import flow expects; Windows-mounted filesystems can make `chmod`, `chown`, and hardlinks behave differently.
-
-Install the repository inside your WSL home directory, for example:
+Clone the repository in WSL:
 
 ```bash
 mkdir -p ~/docker
@@ -30,82 +14,58 @@ git clone https://github.com/kyro105360/arr-stack-template.git
 cd arr-stack-template
 ```
 
-For an existing checkout, run `pwd -P` and `df -T .`. The filesystem type should be a Linux filesystem such as `ext4`, not `9p`, `drvfs`, or `cifs`.
-
 ## Install
 
-Run the setup wizard:
+Run as your normal WSL user, without `sudo`:
 
 ```bash
 ./scripts/setup.sh
 ```
 
-Run it as your normal WSL user, without `sudo`. It creates a private `.env`, generates local service credentials, applies that user's UID/GID, creates the shared media/download folders, fixes permissions on new folders, pulls the images, and starts the stack. It prompts for the VPN username/password. External provider credentials may be added in `.env` later; blank optional keys do not prevent startup.
+Setup creates `.env`, asks for VPN credentials, generates local passwords and API keys, prepares folders, and starts the containers.
 
-The setup script does not run against the source stack. It only operates on the Compose project in this checkout.
+Complete the initial setup:
 
-### First-run app setup
+1. Open Jellyfin at `http://localhost:8096`. Create the admin user and Movies and Shows libraries at `/data/media/movies` and `/data/media/tv`.
+2. Open Jellyseerr at `http://localhost:5055` and connect Jellyfin.
+3. Run `./scripts/configure-stack.sh`. It links the services, installs the configured Jellyfin plugins, and applies the stack settings. Enter the Jellyfin admin login when prompted; it is not saved.
 
-Some applications require a human-created admin account before they expose their settings API. Complete these one-time screens:
+Moonfin Web is served by the official Moonbase plugin installed by the configurator.
 
-1. Jellyfin: open `http://localhost:8096`, complete its first-run wizard, create the admin user, and add the Movies and Shows libraries using `/data/media/movies` and `/data/media/tv`.
-2. Jellyseerr: open `http://localhost:5055` and connect the Jellyfin server. The rest of the Arr and plugin links are added by the configurator.
-3. qBittorrent's generated login and categories are set by the configurator. If its automatic bootstrap cannot find the temporary password, sign in at `http://localhost:8081` using the password shown by `docker compose logs qbittorrent`, set WebUI credentials to the values in `.env`, then rerun.
-4. Keep the default host ports local-only. To reach Jellyfin from other devices, either configure the optional Caddy proxy or change only the Jellyfin port binding in `compose.yaml` to publish it on your LAN. Maintainerr has no built-in login, so its UI and API are bound to localhost by default.
+Maintainerr's imported groups start disabled. Review them before enabling. If you use Tdarr, add its libraries and processing flows in the Tdarr UI. Finish any EpiSeerr service-specific settings in its UI.
 
-The local app pages are:
+If qBittorrent setup cannot find its temporary password, get it with `docker compose logs qbittorrent`, sign in at `http://localhost:8081`, set the WebUI credentials to the values in `.env`, then rerun the configurator.
+
+Service pages are bound to localhost by default:
 
 | Service | Address |
 | --- | --- |
-| Jellyfin | `http://localhost:8096` |
-| Jellyseerr | `http://localhost:5055` |
+| Jellyfin / Jellyseerr | `http://localhost:8096` / `http://localhost:5055` |
 | qBittorrent | `http://localhost:8081` |
 | Sonarr / Radarr | `http://localhost:8989` / `http://localhost:7878` |
 | Prowlarr / Bazarr | `http://localhost:9696` / `http://localhost:6767` |
 | Maintainerr / EpiSeerr | `http://localhost:6246` / `http://localhost:5002` |
 | Tdarr | `http://localhost:8265` |
 
-Now run:
-
-```bash
-./scripts/configure-stack.sh
-```
-
-It asks for the Jellyfin admin login without saving it, registers the plugin catalogs, installs the listed plugins through Jellyfin's package manager, applies the sanitized plugin settings, configures Sonarr/Radarr quality profiles and media roots, bootstraps qBittorrent's WebUI and categories, adds qBittorrent download clients, links Sonarr/Radarr to Prowlarr, adds public indexers with a five-seeder minimum, applies Bazarr's English-only external subtitle settings, links Jellyseerr and Maintainerr to the local services, and creates the portable Maintainerr rules in an inactive state. It reads API keys from this new local installation; it never copies keys from another server.
-
-The configurator can be run again. It updates the managed values and preserves existing application databases and unrelated preferences. Existing Maintainerr groups with the same names are left alone. The imported groups start inactive because their rules can eventually trigger media removal; review them in Maintainerr and enable them only after confirming the selected libraries and behavior.
-
-Open Jellyfin Dashboard → Plugins to confirm the plugins show Active. Moonfin Web is then served at `/Moonfin/Web/` by the official Moonbase plugin.
+Keep these ports local unless you intentionally configure network access. Maintainerr has no login. For Caddy, set both `JELLYFIN_DOMAIN` and `SEERR_DOMAIN` in `.env`, then run `docker compose --profile proxy up -d`.
 
 ## External credentials
 
-The template contains no external provider credentials. Add the credentials you personally use to `.env` and rerun `./scripts/configure-stack.sh` to apply the settings it manages:
+External credentials are blank in the template. Add the ones you use to `.env`; rerun `./scripts/configure-stack.sh` to apply supported settings.
 
-- Gluetun: VPN service provider, protocol, username/password, and region.
-- Jellyfin/Moonbase metadata: TMDB and optional MDBList API keys.
-- Subtitles: OpenSubtitles username/password/API key and optional SubDL/SubSource keys. Bazarr searches only OpenSubtitles.com unless you choose other providers yourself; it uses the English-only profile and embedded subtitle use is disabled. SubBuzz keeps the source setup's provider toggles but has no account tokens/passwords filled in.
-- Private indexers: add your own account/passkey details in Prowlarr; they are not present in the template.
-- Reverse proxy: set `JELLYFIN_DOMAIN` and `SEERR_DOMAIN` to hostnames whose DNS points to your server, then start with `docker compose --profile proxy up -d`.
+- **VPN:** Set provider, protocol, region, username, and password. Setup prompts for username and password.
+- **Metadata:** Add TMDB and optional MDBList API keys.
+- **Subtitles:** Add OpenSubtitles credentials/API key and optional SubDL or SubSource keys. Bazarr is set to download English external subtitles only.
+- **Private indexers:** Add your own credentials in Prowlarr.
+- **Reverse proxy:** Set `JELLYFIN_DOMAIN` and `SEERR_DOMAIN` to your hostnames.
 
-The setup wizard generates local qBittorrent, Bazarr, Tdarr, and Moonbase secrets. Sonarr, Radarr, and Prowlarr create local API keys on first start; the configurator reads and links them locally. Jellyfin's admin credential is entered only into the setup process and is not written to `.env`.
+Internal API keys and service passwords are generated locally and linked automatically. Set each Jellyfin user's subtitle preference to English in their Playback settings.
 
-## Included settings and remaining first-run work
+## WSL permissions
 
-The portable Arr profiles retain the source setup's quality groups, upgrade behavior, and size limits, including the Sonarr 1080p and Radarr 1080p/4K MiB-per-minute values. Sonarr/Radarr root paths, qBittorrent categories, delay settings, media-management settings, and the public Prowlarr indexers are included.
+Setup uses your WSL UID/GID, creates new media folders with mode `2775`, stores `.env` with mode `0600`, and checks that folders are writable. It refuses to run as root or use Windows-mounted paths. If setup reports a permissions error, fix ownership and rerun it as your normal WSL user.
 
-Plugin binaries are not bundled. Jellyfin downloads each compatible version from the registered project catalogs, including the official Moonbase plugin. Moonfin Web is served by official Moonbase at `/Moonfin/Web/`; this repo includes no Moonfin fork or custom build. Plugin settings are seeded from the portable XML templates.
-
-The setup also seeds EpiSeerr's non-secret rule settings and Tdarr's server/node settings. Their databases are deliberately fresh. Complete their service-specific connection screens and, in Tdarr, add your libraries and select any processing flows after first start. Those live databases contain machine-specific IDs and credentials and are not portable. Personal downloader requests, media-specific rule histories, users, watch history, and private tracker logins are likewise not included.
-
-Maintainerr's two reusable rule groups are installed against the new Jellyfin Movies/Shows libraries, with groups inactive pending review. User library IDs are discovered on that installation for both Maintainerr and Moonbase, rather than copied from the source server.
-
-Jellyfin's subtitle preference is per user. Set each Jellyfin user to prefer English subtitles in their Playback settings; Bazarr's automatic downloads already use only English. Add any external service API credentials you want in `.env` before running the configurator.
-
-## WSL file and folder permissions
-
-The setup script uses `id -u` and `id -g` for the containers that support custom users, creates new files as the WSL user, and sets new shared data directories to group-writable mode `2775`. Seerr's official image normally runs as UID 1000; this Compose file runs it as your selected WSL UID/GID so its config remains writable without a separate ownership fix. It stores `.env` and seeded files containing generated credentials as mode `0600`. Setup refuses to run as root or initialize when the repository or `DATA_LOCATION` is on a Windows-mounted filesystem because those permissions and hardlinks are unreliable there.
-
-If you manually move or restore folders later, from the repository root set `MEDIA_ROOT` to the `DATA_LOCATION` value from `.env`, then run:
+If you manually move or restore folders, set `MEDIA_ROOT` to the `DATA_LOCATION` from `.env`, then run from the repository directory:
 
 ```bash
 MEDIA_ROOT="/your/wsl/media/path"
@@ -115,29 +75,20 @@ find "$MEDIA_ROOT" -type d -exec chmod 2775 {} +
 find "$MEDIA_ROOT" -type f -exec chmod 0664 {} +
 ```
 
-Do not use `chmod 777`. Keep downloads and final media under the same `DATA_LOCATION` mount so completed downloads can be imported or hardlinked without crossing filesystems. Setup rejects paths under `/mnt/<drive>`; move the media path into WSL's Linux filesystem before starting the stack.
+Do not use `chmod 777`. Keep downloads and media under the same `DATA_LOCATION` so imports can use hardlinks.
 
-## Optional GPU support
+## Optional NVIDIA support
 
-The base Compose file runs without GPU access. If WSL2 has NVIDIA Container Toolkit/GPU support configured and you want Jellyfin to see the GPU, use:
+If NVIDIA Container Toolkit is configured in WSL, start with:
 
 ```bash
 docker compose -f compose.yaml -f compose.nvidia.yaml up -d
 ```
 
-GPU visibility alone does not turn on video transcoding. Keep Jellyfin's per-user video-transcoding permission disabled if you want direct-play/remux-only playback.
+This makes the GPU visible to Jellyfin; it does not enable video transcoding.
 
-## Updating
+## Updates and backups
 
-Application image tags remain dynamic, as in the source stack. Update containers with:
+Images use dynamic tags. Update containers with `docker compose pull` followed by `docker compose up -d`. Update Jellyfin plugins from Dashboard → Plugins → Catalog.
 
-```bash
-docker compose pull
-docker compose up -d
-```
-
-Jellyfin plugin packages come from their configured official/GitHub plugin catalogs. Use Jellyfin Dashboard → Plugins → Catalog to update plugins, then restart Jellyfin. The config templates in this repo let a fresh installation recreate the non-secret settings; do not replace an existing `state/` folder with template files.
-
-## Backups and safety
-
-Back up `state/` and `.env` privately. Never commit either. Back up `data/` separately if you want to preserve media. To start fresh, stop the stack and move or remove only this repository's `state/` directory; it contains all application databases and credentials generated on that installation.
+Back up `state/` and `.env` privately. Never commit them. Back up `data/` separately if you want to preserve media.
