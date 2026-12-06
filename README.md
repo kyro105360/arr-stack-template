@@ -51,7 +51,7 @@ Run as your normal WSL user, without `sudo`:
 ./scripts/setup.sh
 ```
 
-Setup creates `.env`, asks for VPN credentials, generates local passwords and API keys, prepares folders, and starts the containers.
+Setup creates `.env`, generates local passwords and API keys, prepares folders, and starts the containers. VPN credentials are optional; press Enter at any VPN prompt to start without Gluetun and qBittorrent.
 
 Complete the initial setup:
 
@@ -61,11 +61,13 @@ Complete the initial setup:
 
 Moonfin Web is served by the official Moonbase plugin installed by the configurator. Maintainerr's imported groups start disabled; review them before enabling. If you use Tdarr, add its libraries and processing flows in Tdarr. Finish any EpiSeerr service-specific settings in its UI.
 
-If qBittorrent setup cannot find its temporary password, get it with `docker compose -f compose.yaml -f compose.nvidia.yaml logs qbittorrent`, sign in at `http://localhost:8081`, set the WebUI credentials to the values in `.env`, then rerun the configurator.
+With VPN enabled, if qBittorrent setup cannot find its temporary password, get it with `docker compose -f compose.yaml -f compose.nvidia.yaml --profile vpn logs qbittorrent`, sign in at `http://localhost:8081`, set the WebUI credentials to the values in `.env`, then rerun the configurator.
 
 ## VPN port forwarding
 
-The default is ProtonVPN/OpenVPN. Use a paid plan and a P2P server; enter your Proton OpenVPN username with `+pmp` appended and its OpenVPN password when setup prompts. Gluetun requests the forwarded port and updates qBittorrent's listening port automatically, including after VPN reconnects. This VPN port does not need a router rule. See [Gluetun's provider notes](https://github.com/qdm12/gluetun-wiki/blob/main/setup/providers/protonvpn.md) for other supported configurations.
+VPN is optional. To enable it later, add both OpenVPN credentials to `.env` and rerun `./scripts/setup.sh`, then rerun `./scripts/configure-stack.sh`. Until then, Gluetun and qBittorrent stay off, and the qBittorrent download client stays disabled in Sonarr and Radarr while the rest of the stack runs.
+
+The default is ProtonVPN/OpenVPN. Use a paid plan and a P2P server; append `+pmp` to the Proton OpenVPN username. Gluetun requests the forwarded port and updates qBittorrent's listening port automatically, including after VPN reconnects. This VPN port does not need a router rule. See [Gluetun's provider notes](https://github.com/qdm12/gluetun-wiki/blob/main/setup/providers/protonvpn.md) for other supported configurations.
 
 ## Service pages
 
@@ -111,6 +113,6 @@ Do not use `chmod 777`. Keep downloads and media under the same `DATA_LOCATION` 
 
 ## Updates and backups
 
-Update with `docker compose -f compose.yaml -f compose.nvidia.yaml pull` followed by `docker compose -f compose.yaml -f compose.nvidia.yaml up -d`. Add `--profile proxy` to both commands if using DuckDNS hosting. Update Jellyfin plugins from Dashboard → Plugins → Catalog.
+Update with `docker compose -f compose.yaml -f compose.nvidia.yaml pull` followed by `docker compose -f compose.yaml -f compose.nvidia.yaml up -d`. Add `--profile vpn` if VPN credentials are set and `--profile proxy` if using DuckDNS hosting. Update Jellyfin plugins from Dashboard → Plugins → Catalog.
 
 Back up `state/` and `.env` privately. Never commit them. Back up `data/` separately if you want to preserve media.

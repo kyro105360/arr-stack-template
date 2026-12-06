@@ -91,14 +91,10 @@ def write_env(lines: list[str], updates: dict[str, str]) -> None:
     ENV_FILE.chmod(0o600)
 
 
-def ask_secret(label: str, current: str) -> str:
+def ask_optional_secret(label: str, current: str) -> str:
     if current:
         return current
-    while True:
-        value = getpass.getpass(f"{label}: ").strip()
-        if value:
-            return value
-        print("This value is required to start Gluetun.", file=sys.stderr)
+    return getpass.getpass(f"{label} (press Enter to configure later): ").strip()
 
 
 def create_dir(path: Path, mode: int = 0o2775) -> bool:
@@ -143,8 +139,17 @@ def main() -> int:
         "PUID": str(os.getuid()),
         "PGID": str(os.getgid()),
     }
-    updates["OPENVPN_USER"] = ask_secret("VPN username", values.get("OPENVPN_USER", ""))
-    updates["OPENVPN_PASSWORD"] = ask_secret("VPN password", values.get("OPENVPN_PASSWORD", ""))
+    vpn_user = values.get("OPENVPN_USER", "")
+    vpn_password = values.get("OPENVPN_PASSWORD", "")
+    if not vpn_user and not vpn_password:
+        vpn_user = getpass.getpass("VPN OpenVPN username (press Enter to configure later): ").strip()
+        if vpn_user:
+            vpn_password = ask_optional_secret("VPN OpenVPN password", "")
+    else:
+        vpn_user = ask_optional_secret("VPN OpenVPN username", vpn_user)
+        vpn_password = ask_optional_secret("VPN OpenVPN password", vpn_password)
+    updates["OPENVPN_USER"] = vpn_user
+    updates["OPENVPN_PASSWORD"] = vpn_password
 
     updates["QBITTORRENT_USERNAME"] = values.get("QBITTORRENT_USERNAME", "admin") or "admin"
     updates["QBITTORRENT_PASSWORD"] = (
@@ -289,7 +294,7 @@ def main() -> int:
 
     print(f"Prepared {ENV_FILE} with mode 0600; credentials were not printed.")
     print(f"Prepared folders on {data_fs}; newly created folders use mode 2775 and existing permissions were kept.")
-    print("The configurator will set qBittorrent's generated WebUI credentials from its first-run container log.")
+    print("When VPN is enabled, the configurator sets qBittorrent's WebUI credentials from its first-run log.")
     print("qBittorrent's incomplete-folder setting is left disabled; if enabled later, use /data/downloads/incomplete.")
     return 0
 

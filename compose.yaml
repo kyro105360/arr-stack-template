@@ -31,6 +31,7 @@ services:
       test: ["CMD", "curl", "-fsS", "http://127.0.0.1:8096/health"]
 
   gluetun:
+    profiles: ["vpn"]
     image: qmcgaw/gluetun:latest
     cap_add:
       - NET_ADMIN
@@ -43,8 +44,8 @@ services:
     environment:
       VPN_SERVICE_PROVIDER: ${VPN_SERVICE_PROVIDER:-protonvpn}
       VPN_TYPE: ${VPN_TYPE:-openvpn}
-      OPENVPN_USER: "${OPENVPN_USER:?Set your VPN username in .env}"
-      OPENVPN_PASSWORD: "${OPENVPN_PASSWORD:?Set your VPN password in .env}"
+      OPENVPN_USER: "${OPENVPN_USER:-}"
+      OPENVPN_PASSWORD: "${OPENVPN_PASSWORD:-}"
       SERVER_COUNTRIES: "${VPN_SERVER_COUNTRIES:-United States}"
       PORT_FORWARD_ONLY: "on"
       VPN_PORT_FORWARDING: "on"
@@ -64,6 +65,7 @@ services:
     restart: unless-stopped
 
   qbittorrent:
+    profiles: ["vpn"]
     <<: *auto-recovery
     image: ghcr.io/linuxserver/qbittorrent:latest
     network_mode: "service:gluetun"

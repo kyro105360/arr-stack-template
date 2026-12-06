@@ -207,13 +207,14 @@ def ensure_root(api: ArrApi, path: str) -> None:
 
 def schema_resource(api: ArrApi, schema_path: str, collection_path: str,
                     implementation: str, label: str, values: dict[str, Any],
-                    *, extra: dict[str, Any] | None = None) -> None:
+                    *, extra: dict[str, Any] | None = None,
+                    enabled: bool = True) -> None:
     schemas = api.call(schema_path)
     schema = next((x for x in schemas if x.get("implementation") == implementation), None)
     if schema is None:
         raise SetupError(f"{api.name} does not provide the {implementation} integration schema.")
     resource = dict(schema)
-    resource.update({"name": label, "enable": True})
+    resource.update({"name": label, "enable": enabled})
     fields = []
     for field in schema.get("fields", []):
         item = dict(field)
@@ -240,7 +241,11 @@ def configure_arr_services() -> tuple[ArrApi, ArrApi, ArrApi, dict[str, int], di
     wait_for("http://127.0.0.1:8989/ping")
     wait_for("http://127.0.0.1:7878/ping")
     wait_for("http://127.0.0.1:9696/ping")
-    configure_qbit_categories()
+    vpn_enabled = bool(ENV.get("OPENVPN_USER") and ENV.get("OPENVPN_PASSWORD"))
+    if vpn_enabled:
+        configure_qbit_categories()
+    else:
+        print("VPN is not configured; skipped qBittorrent setup. Add both OpenVPN credentials to .env, rerun setup.sh, then rerun this configurator.")
     sonarr_profiles = sync_quality_profiles(sonarr, "sonarr")
     radarr_profiles = sync_quality_profiles(radarr, "radarr")
     sync_media_management(sonarr, "sonarr")
@@ -258,11 +263,13 @@ def configure_arr_services() -> tuple[ArrApi, ArrApi, ArrApi, dict[str, int], di
         "tvCategory": "tv", "sequentialOrder": True, "firstAndLast": True,
     }
     schema_resource(sonarr, "/downloadclient/schema", "/downloadclient", "QBittorrent",
-                    "qBittorrent", qb, extra={"protocol": "torrent", "priority": 1})
+                    "qBittorrent", qb, extra={"protocol": "torrent", "priority": 1},
+                    enabled=vpn_enabled)
     qb.pop("tvCategory", None)
     qb["movieCategory"] = "movies"
     schema_resource(radarr, "/downloadclient/schema", "/downloadclient", "QBittorrent",
-                    "qBittorrent", qb, extra={"protocol": "torrent", "priority": 1})
+                    "qBittorrent", qb, extra={"protocol": "torrent", "priority": 1},
+                    enabled=vpn_enabled)
 
     # Connect the *arrs to Prowlarr through their supported application API.
     app_schemas = prowlarr.call("/applications/schema")
