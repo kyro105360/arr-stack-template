@@ -2,7 +2,7 @@
 
 ## Requirements
 
-- Windows with WSL 2, Ubuntu 24.04, and an NVIDIA GPU.
+- Windows with WSL 2, Ubuntu 24.04, and an NVIDIA GPU. Windows 11 22H2+ is recommended for mirrored WSL networking; NAT mode is covered as a fallback below.
 - Keep this checkout and media on WSL's Linux filesystem, not under `/mnt/c`.
 
 ## Install WSL and Docker Engine
@@ -82,7 +82,101 @@ Service pages are bound to localhost by default:
 | Maintainerr / EpiSeerr | `http://localhost:6246` / `http://localhost:5002` |
 | Tdarr | `http://localhost:8265` |
 
-For public Jellyfin and Jellyseerr access through DuckDNS and Caddy, follow [Public hosting with DuckDNS](docs/hosting.md). Do not expose the other service ports.
+## Public connection setup
+
+This publishes Jellyfin and Jellyseerr through Caddy. The route is internet → DuckDNS → ISP gateway/router → Windows PC → WSL → Caddy. Only TCP 80 and 443 should be exposed; keep all service and admin ports local.
+
+### 1. Confirm your ISP allows inbound access
+
+You need a public IPv4 address and inbound TCP ports 80 and 443. Compare the WAN IPv4 shown by your router with the public IPv4 shown by a web search for “what is my IP.” If they differ, there may be CGNAT or another router upstream. If you have an ISP gateway and a separate router, bridge the gateway or forward the ports through both devices. If the ISP uses CGNAT or blocks these ports, ask for a public IPv4 address and ports 80/443 to be allowed, or use a tunnel service.
+
+### 2. Configure DuckDNS
+
+At [DuckDNS](https://www.duckdns.org/), register two subdomains and copy your token. Before running `./scripts/setup.sh`, set these in `.env`:
+
+```dotenv
+JELLYFIN_DOMAIN=my-stack.duckdns.org
+SEERR_DOMAIN=my-stack-seerr.duckdns.org
+DUCKDNS_SUBDOMAINS=my-stack,my-stack-seerr
+DUCKDNS_TOKEN=your-duckdns-token
+```
+
+If the stack is already running, rerun `./scripts/setup.sh` to start Caddy and DuckDNS, then rerun `./scripts/configure-stack.sh` to apply the public Seerr URL.
+
+### 3. Use mirrored WSL networking
+
+On Windows 11 22H2 or later, mirrored networking gives WSL the Windows network interfaces and avoids routing to a separate, changing WSL IP. In PowerShell, open `%UserProfile%\.wslconfig`:
+
+```powershell
+notepad.exe "$env:USERPROFILE\.wslconfig"
+```
+
+Add these settings under `[wsl2]`. If that section already exists, add only the `networkingMode` and `firewall` lines to it:
+
+```ini
+[wsl2]
+networkingMode=mirrored
+firewall=true
+```
+
+Then apply the setting:
+
+```powershell
+wsl --update
+wsl --shutdown
+```
+
+Open Ubuntu again. In this mode, the router forwards to the Windows PC's LAN IP; there is no separate WSL IP to keep updated. Microsoft documents [mirrored networking](https://learn.microsoft.com/windows/wsl/networking) and [WSL configuration](https://learn.microsoft.com/windows/wsl/wsl-config).
+
+For Windows versions without mirrored networking, use NAT mode: the router still targets the Windows PC's LAN IP, and Windows `portproxy` forwards ports 80/443 to WSL's current private IP. Run this in **Administrator PowerShell** after starting WSL, replacing the distro name if needed (`wsl.exe --list --quiet`):
+
+```powershell
+$wslDistro = 'Ubuntu-24.04'
+$wslIp = ((wsl.exe -d $wslDistro hostname -I) -split '\s+' | Where-Object { $_ } | Select-Object -First 1)
+if (-not $wslIp) { throw 'Could not read the WSL IP. Start the Ubuntu distro and retry.' }
+Set-Service iphlpsvc -StartupType Automatic
+Start-Service iphlpsvc
+foreach ($port in 80, 443) {
+  netsh interface portproxy delete v4tov4 listenport=$port listenaddress=0.0.0.0 2>$null | Out-Null
+  netsh interface portproxy add v4tov4 listenport=$port listenaddress=0.0.0.0 connectport=$port connectaddress=$wslIp
+}
+```
+
+WSL's NAT IP can change after a restart, so rerun the block each time WSL restarts. Mirrored mode avoids this maintenance.
+
+### 4. Allow the web ports through Windows firewalls
+
+In **Administrator PowerShell**, allow the Caddy ports through Windows Firewall and, where available, WSL's Hyper-V firewall:
+
+```powershell
+$windowsRule = Get-NetFirewallRule -DisplayName 'Arr Stack WSL Web (Windows)' -ErrorAction SilentlyContinue
+if ($windowsRule) { $windowsRule | Remove-NetFirewallRule }
+New-NetFirewallRule -DisplayName 'Arr Stack WSL Web (Windows)' -Direction Inbound -Action Allow -Protocol TCP -LocalPort 80,443 -Profile Any
+
+if (Get-Command New-NetFirewallHyperVRule -ErrorAction SilentlyContinue) {
+  $hyperVRule = Get-NetFirewallHyperVRule -Name 'ArrStackWeb' -ErrorAction SilentlyContinue
+  if ($hyperVRule) { Remove-NetFirewallHyperVRule -Name 'ArrStackWeb' }
+  New-NetFirewallHyperVRule -Name 'ArrStackWeb' -DisplayName 'Arr Stack Web (WSL)' -Direction Inbound -VMCreatorId '{40E0AC32-46A5-438A-A0B2-2B479E8F2E90}' -Protocol TCP -LocalPorts 80,443
+}
+```
+
+The Hyper-V rule is for Windows 11 22H2+ with the WSL Hyper-V firewall. Ensure no other Windows service is already using TCP 80 or 443.
+
+### 5. Forward ports on the router
+
+Give the Windows PC a DHCP reservation so its LAN IP stays stable. In the router's port-forwarding, virtual-server, or NAT page, forward **TCP 80 → Windows-LAN-IP:80** and **TCP 443 → Windows-LAN-IP:443**. With an ISP gateway plus a separate router, forward these ports through both devices or put the gateway in bridge mode. DuckDNS updates DNS; it does not configure the router.
+
+### 6. Start and verify
+
+Start the Ubuntu distro after Windows restarts so Docker and the stack are running. To start it at sign-in, run this once in PowerShell, replacing the distro name if needed (`wsl.exe --list --quiet`):
+
+```powershell
+schtasks.exe /Create /TN "Arr Stack WSL" /SC ONLOGON /TR "wsl.exe -d Ubuntu-24.04 --exec /bin/true" /F
+```
+
+Keep the PC awake and connected to the internet.
+
+Check DNS with `Resolve-DnsName my-stack.duckdns.org`, then test `https://my-stack.duckdns.org` and `https://my-stack-seerr.duckdns.org` from a phone using cellular data. Caddy obtains HTTPS certificates automatically; first setup can take a few minutes. If it fails, inspect `docker compose -f compose.yaml -f compose.nvidia.yaml --profile proxy logs caddy duckdns`, verify the router forwards to the Windows LAN IP, and check the ISP/public-IP requirements above. A router without NAT loopback may not let you test the public name from inside your home network.
 
 ## External API keys
 
@@ -97,7 +191,7 @@ After `./scripts/setup.sh`, open `.env` from the repository folder with `nano .e
 | `SUBDL_API_KEY` | Create a [SubDL](https://subdl.com/) account, then open your panel → API | SubDL provider in SubBuzz and Bazarr |
 | `SUBSOURCE_API_KEY` | Sign in to [SubSource](https://subsource.net/), then open your account dashboard → API | SubSource provider in SubBuzz and Bazarr |
 
-Configure the listed subtitle providers as part of setup. SubDL and SubSource are strongly recommended; using both provides broader source coverage. Bazarr is configured to download English external subtitles only. DuckDNS credentials are covered in the [hosting guide](docs/hosting.md).
+Configure the listed subtitle providers as part of setup. SubDL and SubSource are strongly recommended; using both provides broader source coverage. Bazarr is configured to download English external subtitles only. DuckDNS credentials are covered in [Public connection setup](#public-connection-setup).
 
 Internal API keys and service passwords are generated locally and linked automatically. Set each Jellyfin user's subtitle preference to English in Playback settings.
 
