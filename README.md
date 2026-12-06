@@ -84,14 +84,20 @@ Service pages are bound to localhost by default:
 
 For public Jellyfin and Jellyseerr access through DuckDNS and Caddy, follow [Public hosting with DuckDNS](docs/hosting.md). Do not expose the other service ports.
 
-## External credentials
+## External API keys
 
-External API credentials are blank in the template. Add the ones you use to `.env`; rerun `./scripts/configure-stack.sh` to apply supported settings.
+After `./scripts/setup.sh`, open `.env` from the repository folder with `nano .env`. Fill in the credentials you use, save, then run `./scripts/configure-stack.sh`. These are optional; the setup cannot create provider accounts or keys.
 
-- **Metadata:** TMDB and optional MDBList API keys.
-- **Subtitles:** OpenSubtitles credentials/API key and optional SubDL or SubSource keys. Bazarr downloads English external subtitles only.
-- **Private indexers:** Add your credentials in Prowlarr.
-- **Public hosting:** DuckDNS token and hostnames; see the hosting guide.
+| `.env` variable | Where to get it | Used for |
+| --- | --- | --- |
+| `TMDB_API_KEY` | Sign in to [TMDb](https://www.themoviedb.org/), then open Account Settings → API | Jellyfin TMDb plugin and Moonbase metadata features |
+| `MDLIST_API_KEY` | Sign in to [MDBList](https://mdblist.com/), then open Preferences → API | Moonbase MDBList features |
+| `OPENSUBTITLES_USERNAME`, `OPENSUBTITLES_PASSWORD` | Your [OpenSubtitles.com](https://www.opensubtitles.com/) account login | OpenSubtitles in Jellyfin, SubBuzz, and Bazarr |
+| `OPENSUBTITLES_API_KEY` | Sign in and register an app at [OpenSubtitles Consumers](https://www.opensubtitles.com/en/consumers) | OpenSubtitles provider in SubBuzz |
+| `SUBDL_API_KEY` | Create a [SubDL](https://subdl.com/) account, then open your panel → API | SubDL provider in SubBuzz and Bazarr |
+| `SUBSOURCE_API_KEY` | Sign in to [SubSource](https://subsource.net/), then open your account dashboard → API | SubSource provider in SubBuzz and Bazarr |
+
+SubDL and SubSource are strongly recommended for subtitle coverage; configure either or both. OpenSubtitles is optional. Bazarr downloads English external subtitles only. DuckDNS credentials are covered in the [hosting guide](docs/hosting.md).
 
 Internal API keys and service passwords are generated locally and linked automatically. Set each Jellyfin user's subtitle preference to English in Playback settings.
 
