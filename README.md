@@ -86,7 +86,7 @@ For public Jellyfin and Jellyseerr access through DuckDNS and Caddy, follow [Pub
 
 ## External API keys
 
-After `./scripts/setup.sh`, open `.env` from the repository folder with `nano .env`. Fill in the credentials you use, save, then run `./scripts/configure-stack.sh`. These are optional; the setup cannot create provider accounts or keys.
+After `./scripts/setup.sh`, open `.env` from the repository folder with `nano .env` and enter the provider credentials listed below. Save the file, then run `./scripts/configure-stack.sh`. The setup does not create provider accounts or keys.
 
 | `.env` variable | Where to get it | Used for |
 | --- | --- | --- |
@@ -97,7 +97,7 @@ After `./scripts/setup.sh`, open `.env` from the repository folder with `nano .e
 | `SUBDL_API_KEY` | Create a [SubDL](https://subdl.com/) account, then open your panel → API | SubDL provider in SubBuzz and Bazarr |
 | `SUBSOURCE_API_KEY` | Sign in to [SubSource](https://subsource.net/), then open your account dashboard → API | SubSource provider in SubBuzz and Bazarr |
 
-SubDL and SubSource are strongly recommended for subtitle coverage; configure either or both. OpenSubtitles is optional. Bazarr downloads English external subtitles only. DuckDNS credentials are covered in the [hosting guide](docs/hosting.md).
+Configure the listed subtitle providers as part of setup. SubDL and SubSource are strongly recommended; using both provides broader source coverage. Bazarr is configured to download English external subtitles only. DuckDNS credentials are covered in the [hosting guide](docs/hosting.md).
 
 Internal API keys and service passwords are generated locally and linked automatically. Set each Jellyfin user's subtitle preference to English in Playback settings.
 
