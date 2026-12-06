@@ -145,8 +145,10 @@ class ArrApi:
         self.key = read_api_key(name)
         self.headers = {"X-Api-Key": self.key}
 
-    def call(self, path: str, method: str = "GET", body: Any = None) -> Any:
-        return json_request(self.base + path, method, headers=self.headers, body=body)
+    def call(self, path: str, method: str = "GET", body: Any = None,
+             timeout: int = TIMEOUT) -> Any:
+        return json_request(self.base + path, method, headers=self.headers, body=body,
+                            timeout=timeout)
 
 
 def profile_payloads(service: str) -> list[dict[str, Any]]:
@@ -321,12 +323,20 @@ def configure_arr_services() -> tuple[ArrApi, ArrApi, ArrApi, dict[str, int], di
     existing_proxy = next((x for x in proxies if x.get("name") == "FlareSolverr"), None)
     if existing_proxy:
         proxy_resource["id"] = existing_proxy["id"]
-        prowlarr.call("/indexerProxy/" + str(existing_proxy["id"]), "PUT", proxy_resource)
+        prowlarr.call("/indexerProxy/" + str(existing_proxy["id"]), "PUT", proxy_resource,
+                      timeout=90)
     else:
         proxy_resource["id"] = 0
-        prowlarr.call("/indexerProxy", "POST", proxy_resource)
+        prowlarr.call("/indexerProxy", "POST", proxy_resource, timeout=90)
 
     # Add public defaults only when their definitions exist in this Prowlarr build.
+    app_profiles = prowlarr.call("/appProfile")
+    default_app_profile = next(
+        (item for item in app_profiles if str(item.get("name", "")).lower() == "standard"),
+        app_profiles[0] if app_profiles else None,
+    )
+    if default_app_profile is None or not default_app_profile.get("id"):
+        raise SetupError("Prowlarr does not provide a usable application profile for indexers.")
     for definition in json.loads((CONFIG / "servarr" / "prowlarr-public-indexers.json").read_text()):
         schemas = prowlarr.call("/indexer/schema")
         schema = next((x for x in schemas if str(x.get("definitionName", "")).lower() == definition["definition"].lower()), None)
@@ -335,6 +345,8 @@ def configure_arr_services() -> tuple[ArrApi, ArrApi, ArrApi, dict[str, int], di
             continue
         resource = dict(schema)
         resource.update({"name": definition["name"], "enable": definition["enabled"], "priority": 25})
+        if not resource.get("appProfileId"):
+            resource["appProfileId"] = int(default_app_profile["id"])
         resource["fields"] = [
             {**field, "value": definition["minimumSeeders"]
              if field.get("name") == "torrentBaseSettings.appMinimumSeeders"
@@ -346,10 +358,10 @@ def configure_arr_services() -> tuple[ArrApi, ArrApi, ArrApi, dict[str, int], di
         existing = next((x for x in items if x.get("name") == definition["name"]), None)
         if existing:
             resource["id"] = existing["id"]
-            prowlarr.call("/indexer/" + str(existing["id"]), "PUT", resource)
+            prowlarr.call("/indexer/" + str(existing["id"]), "PUT", resource, timeout=90)
         else:
             resource["id"] = 0
-            prowlarr.call("/indexer", "POST", resource)
+            prowlarr.call("/indexer", "POST", resource, timeout=90)
     return sonarr, radarr, prowlarr, sonarr_profiles, radarr_profiles
 
 
@@ -411,7 +423,7 @@ def configure_qbit_categories() -> None:
     if opener is None:
         raise SetupError(
             "Could not configure qBittorrent automatically. Sign in with its temporary password "
-            "from `docker compose -f compose.yaml -f compose.nvidia.yaml logs qbittorrent`, "
+            "from `docker compose -f compose.yaml -f compose.nvidia.yaml --profile vpn logs qbittorrent`, "
             "set the WebUI login to the values in .env, then rerun."
         )
     request_with_cookie(
@@ -456,8 +468,8 @@ def sync_seerr_servers(sonarr_profiles: dict[str, int], radarr_profiles: dict[st
             "name": "movies", "hostname": "radarr", "port": 7878, "apiKey": radarr_key,
             "useSsl": False, "baseUrl": "", "activeProfileId": radarr_profiles.get("HD-1080p", 1),
             "activeProfileName": "HD-1080p", "activeDirectory": "/data/media/movies",
-            "is4k": False, "minimumAvailability": "released", "tags": [], "isDefault": True,
-            "syncEnabled": False, "preventSearch": False, "tagRequests": False,
+            "is4k": False, "minimumAvailability": "released", "isDefault": True,
+            "syncEnabled": False, "preventSearch": False,
         }),
         ("sonarr", {
             "name": "tv", "hostname": "sonarr", "port": 8989, "apiKey": sonarr_key,
@@ -465,9 +477,8 @@ def sync_seerr_servers(sonarr_profiles: dict[str, int], radarr_profiles: dict[st
             "activeProfileName": "HD-1080p", "activeDirectory": "/data/media/tv",
             "animeSeriesType": "anime", "activeAnimeProfileId": sonarr_profiles.get("Any", 1),
             "activeAnimeProfileName": "Any", "activeAnimeDirectory": "/data/media/tv",
-            "tags": [], "animeTags": [], "is4k": False, "isDefault": True,
-            "enableSeasonFolders": True, "syncEnabled": True, "preventSearch": False,
-            "tagRequests": False, "monitorNewItems": "all",
+            "is4k": False, "isDefault": True, "enableSeasonFolders": True,
+            "syncEnabled": True, "preventSearch": False,
         }),
     )
     for kind, defaults in specs:
@@ -477,11 +488,11 @@ def sync_seerr_servers(sonarr_profiles: dict[str, int], radarr_profiles: dict[st
         existing = next((item for item in current if item.get("hostname") == defaults["hostname"]
                          and int(item.get("port", 0)) == defaults["port"]), None)
         payload = {**(existing or {}), **defaults}
+        settings_id = existing.get("id") if existing else None
+        payload.pop("id", None)
         if existing:
-            sid = existing.get("id")
-            json_request(path + "/" + str(sid), "PUT", headers=headers, body=payload)
+            json_request(path + "/" + str(settings_id), "PUT", headers=headers, body=payload)
         else:
-            payload["id"] = 0
             json_request(path, "POST", headers=headers, body=payload)
 
 
@@ -496,7 +507,7 @@ def authenticate_jellyfin() -> tuple[str, str]:
     )
     result = json_request(
         "http://127.0.0.1:8096/Users/AuthenticateByName", "POST",
-        headers={"X-Emby-Authorization": auth_header},
+        headers={"Authorization": auth_header},
         body={"Username": username, "Pw": password},
     )
     token = result.get("AccessToken", "") if isinstance(result, dict) else ""
@@ -507,7 +518,7 @@ def authenticate_jellyfin() -> tuple[str, str]:
 
 
 def jellyfin_headers(token: str) -> dict[str, str]:
-    return {"X-Emby-Token": token}
+    return {"Authorization": f'MediaBrowser Token="{token}"'}
 
 
 def jellyfin_api_key(token: str) -> str:
@@ -670,7 +681,7 @@ def add_plugin_repositories(token: str, sonarr: ArrApi, radarr: ArrApi, jf_key: 
         temp_path.replace(system_file)
     finally:
         compose_start("jellyfin")
-    wait_for("http://127.0.0.1:8096/health", headers=jellyfin_headers(token))
+    wait_for("http://127.0.0.1:8096/Plugins", headers=jellyfin_headers(token), attempts=60)
 
 
 def compose_stop(service: str) -> None:
@@ -693,9 +704,12 @@ def install_plugins(token: str) -> None:
     plugins = json.loads((CONFIG / "jellyfin" / "plugins" / "repositories.json").read_text())
     repo_urls = {item["name"]: item["url"] for item in plugins["repositories"]}
     current = json_request(base + "/Plugins", headers=headers)
-    current_ids = {str(item.get("Id", item.get("id", ""))).lower() for item in current}
+    current_ids = {
+        str(item.get("Id", item.get("id", ""))).replace("-", "").lower()
+        for item in current
+    }
     for plugin in plugins["plugins"]:
-        guid = plugin["guid"].lower()
+        guid = plugin["guid"].replace("-", "").lower()
         if guid in current_ids:
             print(f"Plugin already installed: {plugin['name']}")
             continue
@@ -706,7 +720,7 @@ def install_plugins(token: str) -> None:
         print(f"Installed plugin package: {plugin['name']}")
     compose_stop("jellyfin")
     compose_start("jellyfin")
-    wait_for(base + "/health", headers=headers, attempts=60)
+    wait_for(base + "/Plugins", headers=headers, attempts=60)
 
 
 def configure_bazarr(sonarr: ArrApi, radarr: ArrApi, jf_key: str,
@@ -715,9 +729,15 @@ def configure_bazarr(sonarr: ArrApi, radarr: ArrApi, jf_key: str,
     if not config_file.is_file():
         raise SetupError("Bazarr config seed is missing; run ./scripts/setup.sh first.")
     try:
-        cfg = json.loads(config_file.read_text())
-    except json.JSONDecodeError:
-        raise SetupError("Bazarr config is not readable JSON/YAML; no changes were made.") from None
+        import yaml
+    except ImportError:
+        raise SetupError("PyYAML is required to read Bazarr's YAML config; install it with `sudo apt install python3-yaml`.") from None
+    try:
+        cfg = yaml.safe_load(config_file.read_text())
+    except (OSError, yaml.YAMLError):
+        raise SetupError("Bazarr config is not readable YAML; no changes were made.") from None
+    if not isinstance(cfg, dict):
+        raise SetupError("Bazarr config does not contain a YAML mapping; no changes were made.")
     cfg.setdefault("sonarr", {}).update({"ip": "sonarr", "port": 8989, "ssl": False,
                                          "base_url": "", "apikey": sonarr.key})
     cfg.setdefault("radarr", {}).update({"ip": "radarr", "port": 7878, "ssl": False,
@@ -744,6 +764,11 @@ def configure_bazarr(sonarr: ArrApi, radarr: ArrApi, jf_key: str,
         used = {int(item.get("profileId", 0)) for item in profiles}
         profile["profileId"] = max(used or {0}) + 1
     profiles.append(profile)
+    enabled_providers = ["opensubtitlescom"]
+    if ENV.get("SUBDL_API_KEY"):
+        enabled_providers.append("subdl")
+    if ENV.get("SUBSOURCE_API_KEY"):
+        enabled_providers.append("subsource")
     form: dict[str, Any] = {
         "settings-sonarr-ip": "sonarr", "settings-sonarr-port": "8989",
         "settings-sonarr-apikey": sonarr.key, "settings-sonarr-ssl": "false",
@@ -752,7 +777,7 @@ def configure_bazarr(sonarr: ArrApi, radarr: ArrApi, jf_key: str,
         "settings-jellyfin-url": "http://jellyfin:8096", "settings-jellyfin-apikey": jf_key,
         "settings-jellyfin-movie_library_ids": movie_ids,
         "settings-jellyfin-series_library_ids": series_ids,
-        "settings-general-enabled_providers": ["opensubtitlescom"],
+        "settings-general-enabled_providers": enabled_providers,
         "settings-general-language_equals": ["en"],
         "settings-general-single_language": "false",
         "settings-general-use_embedded_subs": "false",
@@ -778,7 +803,7 @@ def maintainerr_call(path: str, method: str = "GET", body: Any = None) -> Any:
     return json_request("http://127.0.0.1:6246" + path, method, body=body)
 
 
-def maintainerr_rule_rows(group: dict[str, Any]) -> list[dict[str, Any]]:
+def maintainerr_rules(group: dict[str, Any]) -> list[dict[str, Any]]:
     rule_file = group.get("ruleFile")
     if not isinstance(rule_file, str) or Path(rule_file).name != rule_file:
         raise SetupError(f"Maintainerr rule group {group.get('name')!r} has an invalid rule template path.")
@@ -802,27 +827,38 @@ def maintainerr_rule_rows(group: dict[str, Any]) -> list[dict[str, Any]]:
     rules = decoded.get("rules") if isinstance(decoded, dict) else decoded
     if not isinstance(rules, list) or not rules:
         raise SetupError(f"Maintainerr decoded no rules from {rule_file}.")
-    rows: list[dict[str, Any]] = []
+    decoded_rules: list[dict[str, Any]] = []
     for rule in rules:
-        if not isinstance(rule, dict) or not isinstance(rule.get("section"), int):
+        first_value = rule.get("firstVal") if isinstance(rule, dict) else None
+        if (
+            not isinstance(rule, dict)
+            or not isinstance(rule.get("section"), int)
+            or not isinstance(rule.get("action"), int)
+            or not isinstance(first_value, list)
+            or len(first_value) != 2
+            or not all(isinstance(value, int) for value in first_value)
+        ):
             raise SetupError(f"Maintainerr returned an invalid rule in {rule_file}.")
-        rows.append({
-            "ruleJson": json.dumps(rule, separators=(",", ":")),
-            "section": rule["section"],
-            "isActive": True,
-        })
-    return rows
+        decoded_rules.append(rule)
+    return decoded_rules
 
 
 def configure_maintainerr(jf_key: str, sonarr: ArrApi, radarr: ArrApi,
                           seerr_api_key: str, libraries: list[dict[str, Any]]) -> None:
     wait_for("http://127.0.0.1:6246/api/health/live")
-    saved = maintainerr_call("/api/settings/jellyfin", "POST", {
+    payload = {
         "jellyfin_url": "http://jellyfin:8096", "jellyfin_api_key": jf_key,
         "jellyfin_user_id": "",
-    })
+    }
+    saved = None
+    for attempt in range(6):
+        saved = maintainerr_call("/api/settings/jellyfin", "POST", payload)
+        if not isinstance(saved, dict) or saved.get("status") != "NOK":
+            break
+        if attempt < 5:
+            time.sleep(5)
     if isinstance(saved, dict) and saved.get("status") == "NOK":
-        raise SetupError("Maintainerr could not connect to Jellyfin; its settings were not accepted.")
+        raise SetupError("Maintainerr could not connect to Jellyfin after waiting for the server to finish starting.")
     for service, name, url, key in (
         ("radarr", "Radarr", "http://radarr:7878", radarr.key),
         ("sonarr", "Sonarr", "http://sonarr:8989", sonarr.key),
@@ -852,7 +888,7 @@ def configure_maintainerr(jf_key: str, sonarr: ArrApi, radarr: ArrApi,
             print(f"Maintainerr rule group awaits its Jellyfin {group['dataType']} library: {group['name']}.")
             continue
         payload = {key: value for key, value in group.items() if key != "ruleFile"}
-        payload["rules"] = maintainerr_rule_rows(group)
+        payload["rules"] = maintainerr_rules(group)
         payload["libraryId"] = library_id
         result = maintainerr_call("/api/rules", "POST", payload)
         if isinstance(result, dict) and result.get("code") == 0:

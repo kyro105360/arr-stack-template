@@ -17,7 +17,7 @@ wsl --update
 Open Ubuntu and finish its first-run user setup. Install Git, clone this repo, and install Docker Engine, its CLI, and Compose inside Ubuntu. This does not use Docker Desktop:
 
 ```bash
-sudo apt update && sudo apt install -y git
+sudo apt update && sudo apt install -y git python3-yaml
 mkdir -p ~/docker && cd ~/docker
 git clone https://github.com/kyro105360/arr-stack-template.git
 cd arr-stack-template
@@ -92,7 +92,7 @@ You need a public IPv4 address and inbound TCP ports 80 and 443. Compare the WAN
 
 ### 2. Configure DuckDNS
 
-At [DuckDNS](https://www.duckdns.org/), register two subdomains and copy your token. Before running `./scripts/setup.sh`, set these in `.env`:
+At [DuckDNS](https://www.duckdns.org/), register two subdomains and copy your token. If `.env` does not exist yet, create it with `cp .env.example .env`. Set these values in `.env` before `./scripts/setup.sh`:
 
 ```dotenv
 JELLYFIN_DOMAIN=my-stack.duckdns.org
@@ -168,13 +168,20 @@ Give the Windows PC a DHCP reservation so its LAN IP stays stable. In the router
 
 ### 6. Start and verify
 
-Start the Ubuntu distro after Windows restarts so Docker and the stack are running. To start it at sign-in, run this once in PowerShell, replacing the distro name if needed (`wsl.exe --list --quiet`):
+WSL stops when it has no running Linux processes, even if Docker is enabled as a systemd service. To start the distro at Windows sign-in and keep it running, create this task in PowerShell, replacing the distro name if needed (`wsl.exe --list --quiet`):
 
 ```powershell
-schtasks.exe /Create /TN "Arr Stack WSL" /SC ONLOGON /TR "wsl.exe -d Ubuntu-24.04 --exec /bin/true" /F
+$wslDistro = 'Ubuntu-24.04'
+$windowsUser = [System.Security.Principal.WindowsIdentity]::GetCurrent().Name
+$wslArgs = "-d `"$wslDistro`" --exec /usr/bin/sleep infinity"
+$action = New-ScheduledTaskAction -Execute "$env:SystemRoot\System32\wsl.exe" -Argument $wslArgs
+$trigger = New-ScheduledTaskTrigger -AtLogOn -User $windowsUser
+$principal = New-ScheduledTaskPrincipal -UserId $windowsUser -LogonType Interactive -RunLevel Limited
+$settings = New-ScheduledTaskSettingsSet -ExecutionTimeLimit ([TimeSpan]::Zero) -MultipleInstances IgnoreNew -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries
+Register-ScheduledTask -TaskName 'Arr Stack WSL' -Action $action -Trigger $trigger -Principal $principal -Settings $settings -Force
 ```
 
-Keep the PC awake and connected to the internet.
+The task keeps WSL running while you are signed in. Keep the PC awake and connected to the internet.
 
 Check DNS with `Resolve-DnsName my-stack.duckdns.org`, then test `https://my-stack.duckdns.org` and `https://my-stack-seerr.duckdns.org` from a phone using cellular data. Caddy obtains HTTPS certificates automatically; first setup can take a few minutes. If it fails, inspect `docker compose -f compose.yaml -f compose.nvidia.yaml --profile proxy logs caddy duckdns`, verify the router forwards to the Windows LAN IP, and check the ISP/public-IP requirements above. A router without NAT loopback may not let you test the public name from inside your home network.
 
@@ -191,7 +198,7 @@ After `./scripts/setup.sh`, open `.env` from the repository folder with `nano .e
 | `SUBDL_API_KEY` | Create a [SubDL](https://subdl.com/) account, then open your panel → API | SubDL provider in SubBuzz and Bazarr |
 | `SUBSOURCE_API_KEY` | Sign in to [SubSource](https://subsource.net/), then open your account dashboard → API | SubSource provider in SubBuzz and Bazarr |
 
-Configure the listed subtitle providers as part of setup. SubDL and SubSource are strongly recommended; using both provides broader source coverage. Bazarr is configured to download English external subtitles only. DuckDNS credentials are covered in [Public connection setup](#public-connection-setup).
+The configurator writes subtitle credentials to Jellyfin, SubBuzz, and Bazarr; Bazarr enables SubDL and SubSource only when their API keys are set. Bazarr downloads English external subtitles only. DuckDNS credentials are covered in [Public connection setup](#public-connection-setup).
 
 Internal API keys and service passwords are generated locally and linked automatically. Set each Jellyfin user's subtitle preference to English in Playback settings.
 
