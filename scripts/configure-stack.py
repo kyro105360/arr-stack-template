@@ -21,6 +21,7 @@ from typing import Any
 ROOT = Path(__file__).resolve().parents[1]
 STATE = ROOT / "state"
 CONFIG = ROOT / "config"
+COMPOSE_FILES = ["-f", "compose.yaml", "-f", "compose.nvidia.yaml"]
 TIMEOUT = 12
 
 
@@ -375,7 +376,7 @@ def bootstrap_qbit_login() -> urllib.request.OpenerDirector | None:
         return opener
     try:
         logs = subprocess.run(
-            ["docker", "compose", "logs", "--no-color", "--tail", "500", "qbittorrent"],
+            ["docker", "compose", *COMPOSE_FILES, "logs", "--no-color", "--tail", "500", "qbittorrent"],
             cwd=ROOT, capture_output=True, text=True, timeout=15,
         ).stdout
     except (OSError, subprocess.SubprocessError):
@@ -403,8 +404,13 @@ def configure_qbit_categories() -> None:
     if opener is None:
         raise SetupError(
             "Could not configure qBittorrent automatically. Sign in with its temporary password "
-            "from `docker compose logs qbittorrent`, set the WebUI login to the values in .env, then rerun."
+            "from `docker compose -f compose.yaml -f compose.nvidia.yaml logs qbittorrent`, "
+            "set the WebUI login to the values in .env, then rerun."
         )
+    request_with_cookie(
+        "http://127.0.0.1:8081/api/v2/app/setPreferences",
+        "POST", opener, {"bypass_local_auth": True},
+    )
     categories = json.loads((CONFIG / "servarr" / "qbittorrent-categories.json").read_text())
     for name, data in categories.items():
         encoded = urllib.parse.urlencode({"category": name, "savePath": data["savePath"]}).encode()
@@ -655,14 +661,14 @@ def add_plugin_repositories(token: str, sonarr: ArrApi, radarr: ArrApi, jf_key: 
 
 
 def compose_stop(service: str) -> None:
-    result = subprocess.run(["docker", "compose", "stop", service], cwd=ROOT,
+    result = subprocess.run(["docker", "compose", *COMPOSE_FILES, "stop", service], cwd=ROOT,
                             stdout=subprocess.DEVNULL, stderr=subprocess.PIPE, text=True)
     if result.returncode:
         raise SetupError(f"Could not stop this project's {service} service. Check Docker Compose status.")
 
 
 def compose_start(service: str) -> None:
-    result = subprocess.run(["docker", "compose", "up", "-d", service], cwd=ROOT,
+    result = subprocess.run(["docker", "compose", *COMPOSE_FILES, "up", "-d", service], cwd=ROOT,
                             stdout=subprocess.DEVNULL, stderr=subprocess.PIPE, text=True)
     if result.returncode:
         raise SetupError(f"Could not start this project's {service} service. Check Docker Compose status.")

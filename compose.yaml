@@ -48,6 +48,16 @@ services:
       SERVER_COUNTRIES: "${VPN_SERVER_COUNTRIES:-United States}"
       PORT_FORWARD_ONLY: "on"
       VPN_PORT_FORWARDING: "on"
+      # qBittorrent shares this network namespace. Keep its announced listen
+      # port synchronized with the dynamic port assigned by the VPN provider.
+      VPN_PORT_FORWARDING_UP_COMMAND: >-
+        /bin/sh -c 'wget -O- -nv --retry-connrefused --post-data
+        "json={\"listen_port\":{{PORT}},\"current_network_interface\":\"{{VPN_INTERFACE}}\",\"random_port\":false,\"upnp\":false}"
+        http://127.0.0.1:8081/api/v2/app/setPreferences'
+      VPN_PORT_FORWARDING_DOWN_COMMAND: >-
+        /bin/sh -c 'wget -O- -nv --retry-connrefused --post-data
+        "json={\"listen_port\":0,\"current_network_interface\":\"lo\"}"
+        http://127.0.0.1:8081/api/v2/app/setPreferences'
       TZ: "${TIMEZONE}"
     # Keep Gluetun's own healthcheck and VPN auto-recovery.
     # Do not restart this container via DeUnhealth.
@@ -70,6 +80,7 @@ services:
       QBITTORRENT_API_KEY: "${QBITTORRENT_API_KEY:?Run ./scripts/setup.sh to generate secrets}"
     volumes:
       - ./state/qbittorrent:/config
+      - ./scripts/qbittorrent:/custom-cont-init.d:ro
       - ${DATA_LOCATION:-./data}:/data
     stop_grace_period: 10s
     healthcheck:
@@ -222,6 +233,18 @@ services:
       <<: *health-defaults
       # Requires Caddy's default local admin API; does not expose it to the host.
       test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:2019/config/"]
+
+  duckdns:
+    image: lscr.io/linuxserver/duckdns:latest
+    profiles: ["proxy"]
+    restart: unless-stopped
+    environment:
+      PUID: "${PUID:-1000}"
+      PGID: "${PGID:-1000}"
+      TZ: "${TIMEZONE}"
+      SUBDOMAINS: "${DUCKDNS_SUBDOMAINS}"
+      TOKEN: "${DUCKDNS_TOKEN}"
+      LOG_FILE: "false"
 
   deunhealth:
     image: qmcgaw/deunhealth:latest
