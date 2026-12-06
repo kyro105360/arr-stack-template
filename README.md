@@ -57,7 +57,7 @@ Complete the initial setup:
 
 1. Open Jellyfin at `http://localhost:8096`. Create the admin user and Movies and Shows libraries at `/data/media/movies` and `/data/media/tv`.
 2. Open Jellyseerr at `http://localhost:5055` and connect Jellyfin.
-3. Run `./scripts/configure-stack.sh`. It links the services, installs the configured Jellyfin plugins, and applies the stack settings. Enter the Jellyfin admin login when prompted; it is not saved.
+3. Run `./scripts/configure-stack.sh`. It links the services, installs the configured Jellyfin plugins, applies the stack settings, and sets Moonbase's global Media Bar libraries from the Movies and Shows libraries you created. Enter the Jellyfin admin login when prompted; it is not saved.
 
 Moonfin Web is served by the official Moonbase plugin installed by the configurator. Maintainerr's imported groups start disabled; review them before enabling. If you use Tdarr, add its libraries and processing flows in Tdarr. Finish any EpiSeerr service-specific settings in its UI.
 

@@ -536,6 +536,16 @@ def jellyfin_api_key(token: str) -> str:
     return token
 
 
+def xml_node(root: ET.Element, path: str) -> ET.Element:
+    node = root
+    for tag in path.split("/"):
+        child = node.find(tag)
+        if child is None:
+            child = ET.SubElement(node, tag)
+        node = child
+    return node
+
+
 def mutate_xml(path: Path, updates: dict[str, str], template: Path | None = None,
                list_updates: dict[str, list[str]] | None = None) -> None:
     if path.is_file():
@@ -551,14 +561,10 @@ def mutate_xml(path: Path, updates: dict[str, str], template: Path | None = None
         root = ET.Element("PluginConfiguration")
         tree = ET.ElementTree(root)
     for tag, value in updates.items():
-        node = root.find(tag)
-        if node is None:
-            node = ET.SubElement(root, tag)
+        node = xml_node(root, tag)
         node.text = value
     for tag, values in (list_updates or {}).items():
-        node = root.find(tag)
-        if node is None:
-            node = ET.SubElement(root, tag)
+        node = xml_node(root, tag)
         node.clear()
         for value in values:
             ET.SubElement(node, "string").text = value
@@ -622,7 +628,7 @@ def plugin_configs(sonarr: ArrApi, radarr: ArrApi, jf_key: str,
         list_updates = None
         if filename == "Moonfin.Server.xml":
             list_updates = {
-                "MediaBarLibraryIds": [
+                "DefaultUserSettings/MediaBarLibraryIds": [
                     str(item["ItemId"]) for item in libraries
                     if item.get("CollectionType") in {"movies", "tvshows"} and item.get("ItemId")
                 ],
