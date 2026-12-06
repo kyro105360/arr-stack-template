@@ -67,7 +67,7 @@ With VPN enabled, if qBittorrent setup cannot find its temporary password, get i
 
 VPN is optional. To enable it later, add both OpenVPN credentials to `.env` and rerun `./scripts/setup.sh`, then rerun `./scripts/configure-stack.sh`. Until then, Gluetun and qBittorrent stay off, and the qBittorrent download client stays disabled in Sonarr and Radarr while the rest of the stack runs.
 
-The default is ProtonVPN/OpenVPN. Use a paid plan and a P2P server; append `+pmp` to the Proton OpenVPN username. Gluetun requests the forwarded port and updates qBittorrent's listening port automatically, including after VPN reconnects. This VPN port does not need a router rule. See [Gluetun's provider notes](https://github.com/qdm12/gluetun-wiki/blob/main/setup/providers/protonvpn.md) for other supported configurations.
+The default is PIA/OpenVPN, pinned to `CA Toronto` and `Server-12613-7a` as in the source setup. Enter your PIA OpenVPN username and password in `.env`. Gluetun requests the forwarded port and updates qBittorrent's listening port automatically, including after VPN reconnects. This VPN port does not need a router rule. See [Gluetun's PIA setup notes](https://github.com/qdm12/gluetun-wiki/blob/main/setup/providers/private-internet-access.md) for supported settings.
 
 ## Service pages
 

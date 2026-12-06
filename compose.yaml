@@ -42,11 +42,12 @@ services:
     volumes:
       - ${GLUETUN_CONFIG_LOCATION:-./state/gluetun}:/gluetun
     environment:
-      VPN_SERVICE_PROVIDER: ${VPN_SERVICE_PROVIDER:-protonvpn}
+      VPN_SERVICE_PROVIDER: "${VPN_SERVICE_PROVIDER:-private internet access}"
       VPN_TYPE: ${VPN_TYPE:-openvpn}
       OPENVPN_USER: "${OPENVPN_USER:-}"
       OPENVPN_PASSWORD: "${OPENVPN_PASSWORD:-}"
-      SERVER_COUNTRIES: "${VPN_SERVER_COUNTRIES:-United States}"
+      SERVER_REGIONS: "${VPN_SERVER_REGIONS:-CA Toronto}"
+      SERVER_NAMES: "${VPN_SERVER_NAMES:-Server-12613-7a}"
       PORT_FORWARD_ONLY: "on"
       VPN_PORT_FORWARDING: "on"
       # qBittorrent shares this network namespace. Keep its announced listen
