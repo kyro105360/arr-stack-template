@@ -1,0 +1,19 @@
+<?xml version='1.0' encoding='utf-8'?>
+<Config>
+  <Enabled>true</Enabled>
+  <QbitUrl>http://gluetun:8081</QbitUrl>
+  <QbitUsername />
+  <QbitPassword />
+  <QbitApiKey />
+  <DownloadDirectories>/data/downloads/movies; /data/downloads/tv</DownloadDirectories>
+  <QbitPathPrefix />
+  <JellyfinPathPrefix />
+  <StreamPort>8766</StreamPort>
+  <PieceWaitSeconds>120</PieceWaitSeconds>
+  <ApiTimeoutSeconds>10</ApiTimeoutSeconds>
+  <StartupBufferMiB>64</StartupBufferMiB>
+  <PreCacheDownloads>true</PreCacheDownloads>
+  <AutoSequentialDownload>true</AutoSequentialDownload>
+  <PreCacheIntervalSeconds>2</PreCacheIntervalSeconds>
+  <PreferHls>true</PreferHls>
+</Config>

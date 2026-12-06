@@ -1,0 +1,11 @@
+{
+  "global_storage_min_gb": null,
+  "cleanup_interval_hours": 6,
+  "dry_run_mode": true,
+  "auto_assign_new_series": false,
+  "notifications_enabled": false,
+  "discord_webhook_url": "",
+  "episeerr_url": "http://episeerr:5002",
+  "automation_held": false,
+  "reconcile_enabled": false
+}

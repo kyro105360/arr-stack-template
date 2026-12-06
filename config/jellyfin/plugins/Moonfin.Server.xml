@@ -1,0 +1,489 @@
+<?xml version='1.0' encoding='utf-8'?>
+<PluginConfiguration xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+  <EnableSettingsSync>true</EnableSettingsSync>
+  <EnableSocketRelay>true</EnableSocketRelay>
+  <SeerrEnabled>true</SeerrEnabled>
+  <SeerrUrl>http://jellyseerr:5055</SeerrUrl>
+  <SeerrDisplayName>Discover</SeerrDisplayName>
+  <SeerrWebhookSecret />
+  <CalendarAdminsOnly>true</CalendarAdminsOnly>
+  <CalendarDaysBack>14</CalendarDaysBack>
+  <CalendarDaysAhead>90</CalendarDaysAhead>
+  <CalendarCacheMinutes>5</CalendarCacheMinutes>
+  <StuckDownloadNotify>true</StuckDownloadNotify>
+  <StuckDownloadStalledHours>1</StuckDownloadStalledHours>
+  <MdblistApiKey />
+  <TmdbApiKey />
+  <MdblistOfficialListsEnabled>true</MdblistOfficialListsEnabled>
+  <ImdbListsEnabled>true</ImdbListsEnabled>
+  <MdblistOfficialListsMaxItems>250</MdblistOfficialListsMaxItems>
+  <RecommendationsProviderEnabled>true</RecommendationsProviderEnabled>
+  <StudioLogosEnabled>true</StudioLogosEnabled>
+  <StudioLogosMaxAgeDays>30</StudioLogosMaxAgeDays>
+  <SmartSearchEnabled>false</SmartSearchEnabled>
+  <SmartSearchModel>english</SmartSearchModel>
+  <LiveTvDetectIncompleteRecordings>true</LiveTvDetectIncompleteRecordings>
+  <LiveTvAutoRecordCompleteShowing>false</LiveTvAutoRecordCompleteShowing>
+  <LiveTvIncompleteThresholdPercent>90</LiveTvIncompleteThresholdPercent>
+  <LiveTvDeleteIncompleteCopies>false</LiveTvDeleteIncompleteCopies>
+  <WatchPartiesEnabled>true</WatchPartiesEnabled>
+  <WatchPartyChat>true</WatchPartyChat>
+  <WatchPartyReactions>true</WatchPartyReactions>
+  <WatchPartyAlerts>true</WatchPartyAlerts>
+  <WatchPartyEveryoneControl>true</WatchPartyEveryoneControl>
+  <WatchPartyMaxMembers>20</WatchPartyMaxMembers>
+  <AnimeMarkersEnabled>false</AnimeMarkersEnabled>
+  <AnimeMarkerLibraryIds />
+  <AnimeMarkerRecapLookup>true</AnimeMarkerRecapLookup>
+  <AnimeMarkerMaxAgeDays>30</AnimeMarkerMaxAgeDays>
+  <AnimeMarkerVerboseLogging>false</AnimeMarkerVerboseLogging>
+  <AnimeAudioMarkersEnabled>false</AnimeAudioMarkersEnabled>
+  <AnimeAudioMarkersMovies>false</AnimeAudioMarkersMovies>
+  <AnimeAudioSeparateDualAudio>false</AnimeAudioSeparateDualAudio>
+  <AnimeAudioTrustSelectedLibraries>false</AnimeAudioTrustSelectedLibraries>
+  <AnimeMarkerPlacement>below</AnimeMarkerPlacement>
+  <AnimeAudioLabelStyle>full</AnimeAudioLabelStyle>
+  <AnimeMarkerShowFiller>true</AnimeMarkerShowFiller>
+  <AnimeMarkerShowMixed>true</AnimeMarkerShowMixed>
+  <AnimeMarkerShowRecap>true</AnimeMarkerShowRecap>
+  <AnimeMarkerShowMangaCanon>false</AnimeMarkerShowMangaCanon>
+  <AnimeMarkerShowAnimeCanon>false</AnimeMarkerShowAnimeCanon>
+  <PosterBadgeRules />
+  <PosterBadgeDefaults>
+    <Style>solid</Style>
+    <Opacity>100</Opacity>
+    <Size>medium</Size>
+    <Corner>topLeft</Corner>
+    <Shape>rounded</Shape>
+    <MaxPerCorner>2</MaxPerCorner>
+  </PosterBadgeDefaults>
+  <WebEnableWebRtcScan>true</WebEnableWebRtcScan>
+  <PushRelayUrl />
+  <PushRelayEnabled>true</PushRelayEnabled>
+  <DefaultUserSettings>
+    <SeerrEnabled xsi:nil="true" />
+    <SeerrBlockNsfw>false</SeerrBlockNsfw>
+    <SeerrShowMissingCollectionItems>false</SeerrShowMissingCollectionItems>
+    <ShowSeerrAvailabilityBadges xsi:nil="true" />
+    <ShowBookDiscoverTab xsi:nil="true" />
+    <BookFoldersAsSeries xsi:nil="true" />
+    <SeerrRows>
+      <TrendingMovies xsi:nil="true" />
+      <TrendingTv xsi:nil="true" />
+      <PopularMovies xsi:nil="true" />
+      <PopularTv xsi:nil="true" />
+      <UpcomingMovies xsi:nil="true" />
+      <UpcomingTv xsi:nil="true" />
+      <RowOrder>
+        <string>shortcuts</string>
+        <string>trending</string>
+        <string>popular_movies</string>
+        <string>movie_genres</string>
+        <string>studios</string>
+        <string>popular_series</string>
+        <string>series_genres</string>
+        <string>networks</string>
+      </RowOrder>
+    </SeerrRows>
+    <MdblistEnabled xsi:nil="true" />
+    <MdblistShowRatingNames xsi:nil="true" />
+    <MdblistShowRatingBadges xsi:nil="true" />
+    <TmdbEpisodeRatingsEnabled xsi:nil="true" />
+    <HomeRowsMdblistEnabled>true</HomeRowsMdblistEnabled>
+    <HomeRowsMdblistRatingSources>
+      <string>tomatoes</string>
+      <string>imdb</string>
+      <string>myAnimeList</string>
+    </HomeRowsMdblistRatingSources>
+    <HomeRowsTmdbEpisodeRatingsEnabled>true</HomeRowsTmdbEpisodeRatingsEnabled>
+    <HomeRowsMdblistShowRatingNames xsi:nil="true" />
+    <HomeRowsMdblistShowRatingBadges>true</HomeRowsMdblistShowRatingBadges>
+    <MediaBarMdblistEnabled xsi:nil="true" />
+    <MediaBarMdblistShowRatingNames xsi:nil="true" />
+    <MediaBarMdblistShowRatingBadges xsi:nil="true" />
+    <DetailsBackdropOpacity xsi:nil="true" />
+    <DetailsBackdropBlur xsi:nil="true" />
+    <NavbarOpacity xsi:nil="true" />
+    <NavbarAlwaysExpanded>true</NavbarAlwaysExpanded>
+    <MediaBarTrailerCaptions xsi:nil="true" />
+    <DetailScreenStyle>modern</DetailScreenStyle>
+    <DetailExpandedTabs xsi:nil="true" />
+    <ShowPosterLabels xsi:nil="true" />
+    <CardFocusExpansion xsi:nil="true" />
+    <ShowShuffleButton>false</ShowShuffleButton>
+    <ShowGenresButton>false</ShowGenresButton>
+    <ShowFavoritesButton>false</ShowFavoritesButton>
+    <ShowCastButton xsi:nil="true" />
+    <ShowSyncPlayButton>true</ShowSyncPlayButton>
+    <ShowLibrariesInToolbar>true</ShowLibrariesInToolbar>
+    <ShowLibrariesIndividually>true</ShowLibrariesIndividually>
+    <MergeContinueWatchingNextUp xsi:nil="true" />
+    <NextUpMaxDays xsi:nil="true" />
+    <EnableMultiServerLibraries xsi:nil="true" />
+    <MergeLibrariesByType xsi:nil="true" />
+    <EnableFolderView xsi:nil="true" />
+    <UseDetailedSubHeadings xsi:nil="true" />
+    <ConfirmExit xsi:nil="true" />
+    <MediaBarItemCount xsi:nil="true" />
+    <MediaBarOpacity xsi:nil="true" />
+    <MediaBarAutoAdvance xsi:nil="true" />
+    <MediaBarIntervalMs xsi:nil="true" />
+    <MediaBarRowPeek xsi:nil="true" />
+    <MediaBarTrailerPreview xsi:nil="true" />
+    <MediaBarTrailerAudio xsi:nil="true" />
+    <TrailerVolume xsi:nil="true" />
+    <EpisodePreviewEnabled xsi:nil="true" />
+    <PreviewAudioEnabled xsi:nil="true" />
+    <PreviewVolume xsi:nil="true" />
+    <MediaBarNewReleaseBanner xsi:nil="true" />
+    <MediaBarNewReleaseDays xsi:nil="true" />
+    <MediaBarNewMovieDays xsi:nil="true" />
+    <MediaBarNewMovieDetail xsi:nil="true" />
+    <MediaBarCollectionIds />
+    <MediaBarLibraryIds />
+    <MediaBarExternalLists />
+    <SeasonalFollower xsi:nil="true" />
+    <SeasonalRowEnabled xsi:nil="true" />
+    <SeasonalRowHiddenHolidays>
+      <string>newYear</string>
+      <string>valentines</string>
+      <string>easter</string>
+      <string>pride</string>
+      <string>halloween</string>
+      <string>thanksgiving</string>
+      <string>christmas</string>
+      <string>lunarNewYear</string>
+      <string>diwali</string>
+    </SeasonalRowHiddenHolidays>
+    <SeasonalRowAllYear xsi:nil="true" />
+    <HomeBackdropEnabled xsi:nil="true" />
+    <DetailsBackdropEnabled xsi:nil="true" />
+    <HomeRowsImageTypeOverride xsi:nil="true" />
+    <ModernCardsOnMyMediaRow xsi:nil="true" />
+    <ModernHomeRowsPadding xsi:nil="true" />
+    <ClassicHomeRowsPadding xsi:nil="true" />
+    <FullScreenRows xsi:nil="true" />
+    <HomeImageUseSeriesImage xsi:nil="true" />
+    <ThemeMusicEnabled xsi:nil="true" />
+    <ThemeMusicOnHomeRows xsi:nil="true" />
+    <ThemeMusicVolume xsi:nil="true" />
+    <ThemeMusicLoop xsi:nil="true" />
+    <BlockedRatings />
+    <HomeRowOrder>
+      <string>nextup</string>
+      <string>resume</string>
+      <string>seerr_shortcuts</string>
+      <string>seerr_trending</string>
+      <string>seerr_popular_movies</string>
+      <string>seerr_popular_series</string>
+      <string>seerr_movie_genres</string>
+      <string>seerr_series_genres</string>
+    </HomeRowOrder>
+    <HomeSections>
+      <MoonfinHomeSectionConfig>
+        <Kind>builtin</Kind>
+        <Type>nextup</Type>
+        <Enabled>true</Enabled>
+        <Order>0</Order>
+      </MoonfinHomeSectionConfig>
+      <MoonfinHomeSectionConfig>
+        <Kind>builtin</Kind>
+        <Type>resume</Type>
+        <Enabled>true</Enabled>
+        <Order>1</Order>
+      </MoonfinHomeSectionConfig>
+      <MoonfinHomeSectionConfig>
+        <Kind>builtin</Kind>
+        <Type>seerr_shortcuts</Type>
+        <Enabled>true</Enabled>
+        <Order>2</Order>
+      </MoonfinHomeSectionConfig>
+      <MoonfinHomeSectionConfig>
+        <Kind>builtin</Kind>
+        <Type>seerr_trending</Type>
+        <Enabled>true</Enabled>
+        <Order>3</Order>
+      </MoonfinHomeSectionConfig>
+      <MoonfinHomeSectionConfig>
+        <Kind>builtin</Kind>
+        <Type>seerr_popular_movies</Type>
+        <Enabled>true</Enabled>
+        <Order>4</Order>
+      </MoonfinHomeSectionConfig>
+      <MoonfinHomeSectionConfig>
+        <Kind>builtin</Kind>
+        <Type>seerr_popular_series</Type>
+        <Enabled>true</Enabled>
+        <Order>5</Order>
+      </MoonfinHomeSectionConfig>
+      <MoonfinHomeSectionConfig>
+        <Kind>builtin</Kind>
+        <Type>seerr_movie_genres</Type>
+        <Enabled>true</Enabled>
+        <Order>6</Order>
+      </MoonfinHomeSectionConfig>
+      <MoonfinHomeSectionConfig>
+        <Kind>builtin</Kind>
+        <Type>seerr_series_genres</Type>
+        <Enabled>true</Enabled>
+        <Order>7</Order>
+      </MoonfinHomeSectionConfig>
+    </HomeSections>
+    <DisplayFavoritesRows xsi:nil="true" />
+    <DisplayCollectionsRows xsi:nil="true" />
+    <DisplayGenresRows>true</DisplayGenresRows>
+    <DisplaySeerrRows xsi:nil="true" />
+    <DisplayPlaylistsRows xsi:nil="true" />
+    <DisplayAudioRows xsi:nil="true" />
+    <DisplaySinceYouWatchedRows xsi:nil="true" />
+    <SinceYouWatchedNumRows xsi:nil="true" />
+    <SinceYouWatchedIncludeWatched xsi:nil="true" />
+    <DisplayRewatchRow xsi:nil="true" />
+    <RewatchIncludeMovies xsi:nil="true" />
+    <RewatchIncludeShows xsi:nil="true" />
+    <RewatchIncludeCollections xsi:nil="true" />
+    <GenresRowSortBy>communityRating</GenresRowSortBy>
+    <GenresRowSortOrder>descending</GenresRowSortOrder>
+    <DetailShowTechnicalDetails xsi:nil="true" />
+    <DetailTrailersExternal xsi:nil="true" />
+    <HideDetailsMediaDescription xsi:nil="true" />
+    <DetailUseSeriesThumbnails xsi:nil="true" />
+    <HideHomeMediaDescription xsi:nil="true" />
+    <HideHomeWatchProgress xsi:nil="true" />
+    <HideHomeUnwatchedCount xsi:nil="true" />
+    <RecommendationsApplyParentalRatingCap xsi:nil="true" />
+    <ScreensaverEnabled xsi:nil="true" />
+    <ScreensaverDimming xsi:nil="true" />
+    <ScreensaverDuringAudio xsi:nil="true" />
+    <SleepAfterIdle xsi:nil="true" />
+    <ScreensaverRequireRating xsi:nil="true" />
+    <ScreensaverCollectionIds />
+    <SubtitleMode>always</SubtitleMode>
+    <DefaultSubtitleLanguage>eng</DefaultSubtitleLanguage>
+    <PreferSdhSubtitles xsi:nil="true" />
+    <PreferTextSubtitles xsi:nil="true" />
+    <PreferExternalSubtitles>true</PreferExternalSubtitles>
+    <SubtitlesUseEmbeddedStyles xsi:nil="true" />
+    <SubtitlesUseEmbeddedFontSizes xsi:nil="true" />
+    <PgsDirectPlay xsi:nil="true" />
+    <AssDirectPlay xsi:nil="true" />
+    <SubtitlesTextSize xsi:nil="true" />
+    <SubtitlesOffsetPosition xsi:nil="true" />
+    <SubtitlesTextWeight xsi:nil="true" />
+    <SubtitlesStrokeWidth xsi:nil="true" />
+    <SubtitlesShadow xsi:nil="true" />
+    <SubtitlesShadowIntensity xsi:nil="true" />
+    <SubtitlesShadowOffset xsi:nil="true" />
+    <SubtitlesShadowBlur xsi:nil="true" />
+    <SubtitlesHdrSeparate xsi:nil="true" />
+    <SubtitlesHdrTextSize xsi:nil="true" />
+    <SubtitlesHdrOffsetPosition xsi:nil="true" />
+    <SubtitlesHdrTextWeight xsi:nil="true" />
+    <PreferDefaultAudioTrack xsi:nil="true" />
+    <PreferAudioDescription xsi:nil="true" />
+    <AudioNightMode xsi:nil="true" />
+    <ShowDescriptionOnPause xsi:nil="true" />
+    <UnpauseRewindDuration xsi:nil="true" />
+    <SkipBackLength xsi:nil="true" />
+    <SkipForwardLength xsi:nil="true" />
+    <ControlsHideDelay xsi:nil="true" />
+    <HdrControlsDimming xsi:nil="true" />
+    <OsdLockEnabled xsi:nil="true" />
+    <ShowChapterMarkers xsi:nil="true" />
+    <OsdButtonOrderTv>
+      <string>syncPlay</string>
+      <string>favorite</string>
+      <string>speed</string>
+      <string>chapters</string>
+      <string>subtitles</string>
+      <string>audio</string>
+      <string>castAndCrew</string>
+      <string>cast</string>
+      <string>volume</string>
+      <string>quality</string>
+      <string>zoom</string>
+      <string>orientation</string>
+      <string>info</string>
+      <string>fullscreen</string>
+      <string>floatOnTop</string>
+    </OsdButtonOrderTv>
+    <OsdButtonOrderMobile>
+      <string>syncPlay</string>
+      <string>favorite</string>
+      <string>speed</string>
+      <string>chapters</string>
+      <string>subtitles</string>
+      <string>audio</string>
+      <string>castAndCrew</string>
+      <string>cast</string>
+      <string>volume</string>
+      <string>quality</string>
+      <string>zoom</string>
+      <string>orientation</string>
+      <string>info</string>
+      <string>fullscreen</string>
+      <string>floatOnTop</string>
+    </OsdButtonOrderMobile>
+    <OsdButtonOrderDesktop>
+      <string>syncPlay</string>
+      <string>favorite</string>
+      <string>speed</string>
+      <string>chapters</string>
+      <string>subtitles</string>
+      <string>audio</string>
+      <string>castAndCrew</string>
+      <string>cast</string>
+      <string>volume</string>
+      <string>quality</string>
+      <string>zoom</string>
+      <string>orientation</string>
+      <string>info</string>
+      <string>fullscreen</string>
+      <string>floatOnTop</string>
+    </OsdButtonOrderDesktop>
+    <HiddenOsdButtonsTv>
+      <string>favorite</string>
+      <string>castAndCrew</string>
+      <string>zoom</string>
+      <string>orientation</string>
+    </HiddenOsdButtonsTv>
+    <HiddenOsdButtonsMobile>
+      <string>favorite</string>
+      <string>castAndCrew</string>
+      <string>zoom</string>
+      <string>orientation</string>
+    </HiddenOsdButtonsMobile>
+    <HiddenOsdButtonsDesktop>
+      <string>favorite</string>
+      <string>castAndCrew</string>
+      <string>zoom</string>
+      <string>orientation</string>
+    </HiddenOsdButtonsDesktop>
+    <VideoStartDelay xsi:nil="true" />
+    <LiveTvDirectPlayEnabled xsi:nil="true" />
+    <CinemaModeEnabled xsi:nil="true" />
+    <CinemaModeSkipEnabled xsi:nil="true" />
+    <MediaSegmentActions>intro:askToSkip,recap:askToSkip,outro:askToSkip</MediaSegmentActions>
+    <MediaSegmentCountdown>progressBar</MediaSegmentCountdown>
+    <AutoplayNextEpisode>true</AutoplayNextEpisode>
+    <NextUpTimeout>7000</NextUpTimeout>
+    <ReplaceSkipOutroWithNextUp>true</ReplaceSkipOutroWithNextUp>
+    <MediaQueuingEnabled xsi:nil="true" />
+    <ResumeLastQueueOnPlay xsi:nil="true" />
+    <SyncPlayEnabled>true</SyncPlayEnabled>
+    <SyncPlayAutoOpen xsi:nil="true" />
+    <SyncPlayAdvancedCorrectionEnabled xsi:nil="true" />
+    <SyncPlayEnableSyncCorrection xsi:nil="true" />
+    <SyncPlayUseSpeedToSync xsi:nil="true" />
+    <SyncPlayUseSkipToSync xsi:nil="true" />
+    <SyncPlayMinDelaySpeedToSync xsi:nil="true" />
+    <SyncPlayMaxDelaySpeedToSync xsi:nil="true" />
+    <SyncPlaySpeedToSyncDuration xsi:nil="true" />
+    <SyncPlayMinDelaySkipToSync xsi:nil="true" />
+    <SyncPlayExtraTimeOffset xsi:nil="true" />
+    <WatchPartyChatOverlay xsi:nil="true" />
+    <WatchPartyAlerts>true</WatchPartyAlerts>
+    <DownloadWifiOnly xsi:nil="true" />
+    <ReportDownloadsAsActivity xsi:nil="true" />
+    <DownloadStorageLimitMb xsi:nil="true" />
+    <ImdbTop250MoviesEnabled xsi:nil="true" />
+    <ImdbTop250TvShowsEnabled xsi:nil="true" />
+    <ImdbMostPopularMoviesEnabled xsi:nil="true" />
+    <ImdbMostPopularTvShowsEnabled xsi:nil="true" />
+    <ImdbLowestRatedMoviesEnabled xsi:nil="true" />
+    <ImdbTopEnglishMoviesEnabled xsi:nil="true" />
+    <TmdbPopularMoviesEnabled xsi:nil="true" />
+    <TmdbTopRatedMoviesEnabled xsi:nil="true" />
+    <TmdbNowPlayingMoviesEnabled xsi:nil="true" />
+    <TmdbUpcomingMoviesEnabled xsi:nil="true" />
+    <TmdbPopularTvEnabled xsi:nil="true" />
+    <TmdbTopRatedTvEnabled xsi:nil="true" />
+    <TmdbAiringTodayTvEnabled xsi:nil="true" />
+    <TmdbOnTheAirTvEnabled xsi:nil="true" />
+    <TmdbTrendingMovieDailyEnabled xsi:nil="true" />
+    <TmdbTrendingMovieWeeklyEnabled xsi:nil="true" />
+    <TmdbTrendingTvDailyEnabled xsi:nil="true" />
+    <TmdbTrendingTvWeeklyEnabled xsi:nil="true" />
+    <TmdbTrendingAllWeeklyEnabled xsi:nil="true" />
+    <MdblistWatchingNowEnabled xsi:nil="true" />
+    <MergeRadarrSonarrCalendars xsi:nil="true" />
+    <EnableRadarrCalendar xsi:nil="true" />
+    <RadarrCalendarShowCinema xsi:nil="true" />
+    <RadarrCalendarShowDigital xsi:nil="true" />
+    <RadarrCalendarShowPhysical xsi:nil="true" />
+    <RadarrCalendarShowDate xsi:nil="true" />
+    <RadarrCalendarHideDownloaded xsi:nil="true" />
+    <EnableSonarrCalendar xsi:nil="true" />
+    <SonarrCalendarShowEpisodeInfo xsi:nil="true" />
+    <SonarrCalendarShowDate xsi:nil="true" />
+    <SonarrCalendarHideDownloaded xsi:nil="true" />
+    <ShowCalendarButton>false</ShowCalendarButton>
+    <CalendarShowEpisodes xsi:nil="true" />
+    <CalendarShowMovies xsi:nil="true" />
+    <CalendarIncludeUnmonitored xsi:nil="true" />
+    <CalendarShowSpecials xsi:nil="true" />
+    <CalendarShowBadges xsi:nil="true" />
+    <CalendarSpoilerSafe xsi:nil="true" />
+    <CalendarRequestButton xsi:nil="true" />
+    <CalendarReminders xsi:nil="true" />
+    <CalendarRowSeeAll xsi:nil="true" />
+    <ShowNextAirDate xsi:nil="true" />
+    <DisplayAudioAlbumArtists xsi:nil="true" />
+    <DisplayAudioAlbums xsi:nil="true" />
+    <DisplayAudioArtists xsi:nil="true" />
+    <DisplayAudioFavorites xsi:nil="true" />
+    <DisplayAudioLastPlayed xsi:nil="true" />
+    <DisplayAudioLatest xsi:nil="true" />
+    <DisplayAudioPlaylists xsi:nil="true" />
+    <PersonPageGroupItems xsi:nil="true" />
+    <GroupItemsIntoCollections xsi:nil="true" />
+    <ShowMediaDetailsOnLibraryPage xsi:nil="true" />
+    <LibraryCardTitles xsi:nil="true" />
+    <HideBackdropsInLibraries xsi:nil="true" />
+    <HideLibraryWatchProgress xsi:nil="true" />
+    <HideLibraryUnwatchedCount xsi:nil="true" />
+    <SeerrRowsSortBy>popularity</SeerrRowsSortBy>
+    <DisplayStudiosRows xsi:nil="true" />
+    <CinemaModeEpisodesEnabled xsi:nil="true" />
+    <PlayerSwipeGestures xsi:nil="true" />
+    <DesktopScrollSensitivity xsi:nil="true" />
+    <SinceYouWatched1Enabled xsi:nil="true" />
+    <SinceYouWatched2Enabled xsi:nil="true" />
+    <SinceYouWatched3Enabled xsi:nil="true" />
+    <SinceYouWatched4Enabled xsi:nil="true" />
+    <SinceYouWatched5Enabled xsi:nil="true" />
+    <PreferSystemImeKeyboard xsi:nil="true" />
+    <Use24HourClock xsi:nil="true" />
+    <HomeRowInfoOverlay xsi:nil="true" />
+    <ShowSeerrButton xsi:nil="true" />
+    <CrashReportsEnabled xsi:nil="true" />
+    <ShowDownloadsButton xsi:nil="true" />
+    <ShowLiveTvButton>false</ShowLiveTvButton>
+    <ShowServerMessagesButton>true</ShowServerMessagesButton>
+    <ShowFriendsButton xsi:nil="true" />
+    <DiagnosticLoggingEnabled xsi:nil="true" />
+    <UpdateNotificationsEnabled xsi:nil="true" />
+    <CollectionsRowShowEpisodes xsi:nil="true" />
+    <HideWatchedInRecentRows xsi:nil="true" />
+    <MergeRecentRowsByType xsi:nil="true" />
+    <PlaylistsRowShowEpisodes xsi:nil="true" />
+    <ShowLoadingAnimationText xsi:nil="true" />
+    <AutoDownloadEnabled xsi:nil="true" />
+    <AutoDownloadBackgroundRefresh xsi:nil="true" />
+    <AutoDownloadKeepUnwatched xsi:nil="true" />
+    <AutoDownloadDeleteAfterHours xsi:nil="true" />
+    <DetailButtonsMaxVisible xsi:nil="true" />
+    <PlaylistsGroupByType xsi:nil="true" />
+  </DefaultUserSettings>
+  <DefaultDeviceSettings />
+  <DefaultHiddenLibraryIds />
+  <DefaultHiddenFromLatestLibraryIds />
+  <UploadedThemes />
+  <GamesEnabled>false</GamesEnabled>
+  <GameLibraryIds />
+  <GamesIsolateWebApp>false</GamesIsolateWebApp>
+  <GamesMetadataEnabled>true</GamesMetadataEnabled>
+  <GamesMetadataDbUrlBase />
+  <GamesLaunchBoxEnabled>true</GamesLaunchBoxEnabled>
+  <GamesLaunchBoxUrl />
+</PluginConfiguration>

@@ -1,0 +1,8 @@
+{$JELLYFIN_DOMAIN} {
+	redir / /Moonfin/Web/ 302
+	reverse_proxy jellyfin:8096
+}
+
+{$SEERR_DOMAIN} {
+	reverse_proxy jellyseerr:5055
+}

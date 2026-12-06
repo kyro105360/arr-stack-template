@@ -1,0 +1,52 @@
+{
+  "groups": [
+    {
+      "name": "Movies Leaving Soon",
+      "description": "",
+      "dataType": "movie",
+      "isActive": false,
+      "useRules": true,
+      "ruleFile": "movies.rules.yaml",
+      "collection": {
+        "visibleOnHome": true,
+        "deleteAfterDays": 1,
+        "manualCollection": false,
+        "manualCollectionName": "",
+        "listExclusions": true,
+        "forceSeerr": true,
+        "arrAction": 0,
+        "visibleOnRecommended": true,
+        "keepLogsForMonths": 1,
+        "keepInMaintainerrOnly": true,
+        "tagInArr": true,
+        "cleanupLeftoverFolders": false,
+        "forceOmbi": false,
+        "overlayScope": "all"
+      }
+    },
+    {
+      "name": "TV leaving soon",
+      "description": "tv shows being deleted",
+      "dataType": "show",
+      "isActive": false,
+      "useRules": true,
+      "ruleFile": "tv.rules.yaml",
+      "collection": {
+        "visibleOnHome": true,
+        "deleteAfterDays": 7,
+        "manualCollection": false,
+        "manualCollectionName": "",
+        "listExclusions": true,
+        "forceSeerr": true,
+        "arrAction": 0,
+        "visibleOnRecommended": true,
+        "keepLogsForMonths": 1,
+        "keepInMaintainerrOnly": true,
+        "tagInArr": true,
+        "cleanupLeftoverFolders": false,
+        "forceOmbi": false,
+        "overlayScope": "all"
+      }
+    }
+  ]
+}

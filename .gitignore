@@ -1,0 +1,20 @@
+# Credentials and per-install identity
+.env
+.env.*
+!.env.example
+
+# Generated application state and media
+/state/
+/data/
+/gluetun-config/
+/plugin-staging/
+/backups/
+*.db
+*.db-shm
+*.db-wal
+*.log
+
+# Local editor and operating system files
+.DS_Store
+Thumbs.db
+.vscode/

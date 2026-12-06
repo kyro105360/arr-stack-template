@@ -1,0 +1,265 @@
+# Shared defaults for services that DeUnhealth should recover.
+x-auto-recovery: &auto-recovery
+  restart: unless-stopped
+  labels:
+    deunhealth.restart.on.unhealthy: "true"
+
+x-health-defaults: &health-defaults
+  interval: 30s
+  timeout: 10s
+  retries: 3
+  start_period: 120s
+
+services:
+  jellyfin:
+    <<: *auto-recovery
+    image: jellyfin/jellyfin
+    user: "${PUID:-1000}:${PGID:-1000}"
+    ports:
+      - "127.0.0.1:8096:8096/tcp"
+      # - "7359:7359/udp"
+    volumes:
+      - ./state/jellyfin/config:/config
+      - ./state/jellyfin/cache:/cache
+      - ${DATA_LOCATION:-./data}:/data
+    environment:
+      - TZ=${TIMEZONE:-America/New_York}
+      - JELLYFIN_FFmpeg__analyzeduration=5000000
+      - JELLYFIN_FFmpeg__probesize=16777216
+    healthcheck:
+      <<: *health-defaults
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:8096/health"]
+
+  gluetun:
+    image: qmcgaw/gluetun:latest
+    cap_add:
+      - NET_ADMIN
+    devices:
+      - /dev/net/tun:/dev/net/tun
+    ports:
+      - "127.0.0.1:8081:8081" # qBittorrent WebUI
+    volumes:
+      - ${GLUETUN_CONFIG_LOCATION:-./state/gluetun}:/gluetun
+    environment:
+      VPN_SERVICE_PROVIDER: ${VPN_SERVICE_PROVIDER:-protonvpn}
+      VPN_TYPE: ${VPN_TYPE:-openvpn}
+      OPENVPN_USER: "${OPENVPN_USER:?Set your VPN username in .env}"
+      OPENVPN_PASSWORD: "${OPENVPN_PASSWORD:?Set your VPN password in .env}"
+      SERVER_COUNTRIES: "${VPN_SERVER_COUNTRIES:-United States}"
+      PORT_FORWARD_ONLY: "on"
+      VPN_PORT_FORWARDING: "on"
+      TZ: "${TIMEZONE}"
+    # Keep Gluetun's own healthcheck and VPN auto-recovery.
+    # Do not restart this container via DeUnhealth.
+    restart: unless-stopped
+
+  qbittorrent:
+    <<: *auto-recovery
+    image: ghcr.io/linuxserver/qbittorrent:latest
+    network_mode: "service:gluetun"
+    depends_on:
+      gluetun:
+        condition: service_healthy
+        restart: true
+    environment:
+      PUID: "${PUID:-1000}"
+      PGID: "${PGID:-1000}"
+      TZ: "${TIMEZONE}"
+      WEBUI_PORT: "8081"
+      TORRENTING_PORT: "6881"
+      QBITTORRENT_API_KEY: "${QBITTORRENT_API_KEY:?Run ./scripts/setup.sh to generate secrets}"
+    volumes:
+      - ./state/qbittorrent:/config
+      - ${DATA_LOCATION:-./data}:/data
+    stop_grace_period: 10s
+    healthcheck:
+      <<: *health-defaults
+      # Local API alone still responds in an orphaned namespace after Gluetun restarts.
+      # Missing eth0/default route must trigger deunhealth recovery.
+      test:
+        - CMD-SHELL
+        - >-
+          test -d /sys/class/net/eth0
+          && test -n "$$(ip -4 route show default)"
+          && curl -fsS --max-time 8
+          -H "Authorization: Bearer $${QBITTORRENT_API_KEY}"
+          http://127.0.0.1:8081/api/v2/transfer/info
+          | grep -Eq '"connection_status"[[:space:]]*:[[:space:]]*"(connected|firewalled|disconnected)"'
+
+  sonarr:
+    <<: *auto-recovery
+    image: lscr.io/linuxserver/sonarr:develop
+    ports:
+      - "127.0.0.1:8989:8989"
+    environment:
+      PUID: "${PUID:-1000}"
+      PGID: "${PGID:-1000}"
+      TZ: "${TIMEZONE}"
+    volumes:
+      - ./state/sonarr:/config
+      - ${DATA_LOCATION:-./data}:/data
+    healthcheck:
+      <<: *health-defaults
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:8989/ping"]
+
+  radarr:
+    <<: *auto-recovery
+    image: lscr.io/linuxserver/radarr:latest
+    ports:
+      - "127.0.0.1:7878:7878"
+    environment:
+      PUID: "${PUID:-1000}"
+      PGID: "${PGID:-1000}"
+      TZ: "${TIMEZONE}"
+    volumes:
+      - ./state/radarr:/config
+      - ${DATA_LOCATION:-./data}:/data
+    healthcheck:
+      <<: *health-defaults
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:7878/ping"]
+
+  bazarr:
+    <<: *auto-recovery
+    image: lscr.io/linuxserver/bazarr:latest
+    ports:
+      - "127.0.0.1:6767:6767"
+    environment:
+      PUID: "${PUID:-1000}"
+      PGID: "${PGID:-1000}"
+      TZ: "${TIMEZONE}"
+    volumes:
+      - ./state/bazarr:/config
+      - ${DATA_LOCATION:-./data}:/data
+    healthcheck:
+      <<: *health-defaults
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:6767/"]
+
+  prowlarr:
+    <<: *auto-recovery
+    image: lscr.io/linuxserver/prowlarr:latest
+    ports:
+      - "127.0.0.1:9696:9696"
+    environment:
+      PUID: "${PUID:-1000}"
+      PGID: "${PGID:-1000}"
+      TZ: "${TIMEZONE}"
+    volumes:
+      - ./state/prowlarr:/config
+    healthcheck:
+      <<: *health-defaults
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:9696/ping"]
+
+  flaresolverr:
+    <<: *auto-recovery
+    image: ghcr.io/flaresolverr/flaresolverr:latest
+    ports:
+      - "127.0.0.1:${FLARESOLVERR_PORT:-8191}:8191"
+    environment:
+      TZ: "${TIMEZONE}"
+    healthcheck:
+      <<: *health-defaults
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:8191/"]
+
+  jellyseerr:
+    <<: *auto-recovery
+    image: ghcr.io/seerr-team/seerr:latest
+    init: true
+    user: "${PUID:-1000}:${PGID:-1000}"
+    ports:
+      - "127.0.0.1:5055:5055"
+    environment:
+      - TZ=${TIMEZONE}
+      - PORT=5055
+    volumes:
+      - ./state/jellyseerr:/app/config
+    healthcheck:
+      <<: *health-defaults
+      test: ["CMD", "wget", "--no-verbose", "--tries=1", "--spider", "http://127.0.0.1:5055/api/v1/settings/public"]
+
+  maintainerr:
+    <<: *auto-recovery
+    image: ghcr.io/maintainerr/maintainerr:latest
+    user: "${PUID:-1000}:${PGID:-1000}"
+    ports:
+      - "127.0.0.1:6246:6246"
+    environment:
+      - TZ=${TIMEZONE}
+    volumes:
+      - ./state/maintainerr:/opt/data
+    healthcheck:
+      <<: *health-defaults
+      # Check liveness without depending on the database or other services.
+      test: ["CMD", "node", "-e", "require('http').get('http://127.0.0.1:6246/api/health/live', r => { r.resume(); process.exit(r.statusCode === 200 ? 0 : 1); }).on('error', () => process.exit(1))"]
+
+  episeerr:
+    <<: *auto-recovery
+    image: vansmak/episeerr:latest
+    ports:
+      - "127.0.0.1:5002:5002"
+    volumes:
+      - ./state/episeerr/config:/app/config
+      - ${EPISEERR_LOG_LOCATION:-./state/episeerr/logs}:/app/logs
+      - ./state/episeerr/data:/app/data
+    healthcheck:
+      <<: *health-defaults
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:5002/api/series-stats"]
+
+  caddy:
+    <<: *auto-recovery
+    image: caddy:latest
+    profiles: ["proxy"]
+    ports:
+      - "80:80"
+      - "443:443"
+    environment:
+      JELLYFIN_DOMAIN: "${JELLYFIN_DOMAIN}"
+      SEERR_DOMAIN: "${SEERR_DOMAIN}"
+    volumes:
+      - ./proxy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - ./state/caddy/data:/data
+      - ./state/caddy/config:/config
+    healthcheck:
+      <<: *health-defaults
+      # Requires Caddy's default local admin API; does not expose it to the host.
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:2019/config/"]
+
+  deunhealth:
+    image: qmcgaw/deunhealth:latest
+    restart: unless-stopped
+    network_mode: none
+    environment:
+      LOG_LEVEL: info
+      TZ: "${TIMEZONE}"
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+
+  tdarr:
+    image: ghcr.io/haveagitgat/tdarr:latest
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:8265:8265"
+    environment:
+      TZ: "${TIMEZONE}"
+      PUID: "${PUID:-1000}"
+      PGID: "${PGID:-1000}"
+      UMASK: "002"
+      serverIP: "0.0.0.0"
+      serverPort: "8266"
+      webUIPort: "8265"
+      internalNode: "true"
+      inContainer: "true"
+      nodeName: "InternalNode"
+      auth: "true"
+      seededApiKey: "${TDARR_API_KEY:?Run ./scripts/setup.sh to generate secrets}"
+      apiKey: "${TDARR_API_KEY:?Run ./scripts/setup.sh to generate secrets}"
+      transcodecpuWorkers: "1"
+      transcodegpuWorkers: "0"
+      healthcheckcpuWorkers: "0"
+      healthcheckgpuWorkers: "0"
+      maxLogSizeMB: "10"
+    volumes:
+      - ./state/tdarr/server:/app/server
+      - ./state/tdarr/config:/app/configs
+      - ./state/tdarr/logs:/app/logs
+      - ./state/tdarr/cache:/temp
+      - ${DATA_LOCATION:-./data}:/data

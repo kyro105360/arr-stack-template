@@ -1,0 +1,81 @@
+<?xml version='1.0' encoding='utf-8'?>
+<PluginConfiguration>
+  <SeerrBaseUrl>http://jellyseerr:5055</SeerrBaseUrl>
+  <SeerrPublicUrl />
+  <SeerrApiKey />
+  <Language>en</Language>
+  <DiscoverCacheSeconds>600</DiscoverCacheSeconds>
+  <DetailsCacheSeconds>300</DetailsCacheSeconds>
+  <SearchCacheSeconds>60</SearchCacheSeconds>
+  <UserCacheSeconds>60</UserCacheSeconds>
+  <RequireMappedUser>true</RequireMappedUser>
+  <EnableNativeSearchIntegration>true</EnableNativeSearchIntegration>
+  <DefaultRequest4K>true</DefaultRequest4K>
+  <EnableTrending>true</EnableTrending>
+  <UseSplitTrendingRailSettings>true</UseSplitTrendingRailSettings>
+  <EnableTrendingMovies>true</EnableTrendingMovies>
+  <EnableTrendingTv>true</EnableTrendingTv>
+  <EnableMovies>true</EnableMovies>
+  <EnableTv>true</EnableTv>
+  <EnableUpcoming>true</EnableUpcoming>
+  <EnableUpcomingTv>true</EnableUpcomingTv>
+  <EnableRecentlyRequested>false</EnableRecentlyRequested>
+  <EnablePopularWithServer>false</EnablePopularWithServer>
+  <EnableDetailSimilar>false</EnableDetailSimilar>
+  <EnableDetailRecommended>false</EnableDetailRecommended>
+  <DiscoverRailPresentation>
+    <SeerrRailPresentation>
+      <Id>trending-movies</Id>
+      <ArtworkLayout>vertical</ArtworkLayout>
+      <Title />
+    </SeerrRailPresentation>
+    <SeerrRailPresentation>
+      <Id>trending-tv</Id>
+      <ArtworkLayout>vertical</ArtworkLayout>
+      <Title />
+    </SeerrRailPresentation>
+    <SeerrRailPresentation>
+      <Id>movies</Id>
+      <ArtworkLayout>vertical</ArtworkLayout>
+      <Title />
+    </SeerrRailPresentation>
+    <SeerrRailPresentation>
+      <Id>tv</Id>
+      <ArtworkLayout>vertical</ArtworkLayout>
+      <Title />
+    </SeerrRailPresentation>
+    <SeerrRailPresentation>
+      <Id>upcoming</Id>
+      <ArtworkLayout>vertical</ArtworkLayout>
+      <Title />
+    </SeerrRailPresentation>
+    <SeerrRailPresentation>
+      <Id>upcoming-tv</Id>
+      <ArtworkLayout>vertical</ArtworkLayout>
+      <Title />
+    </SeerrRailPresentation>
+    <SeerrRailPresentation>
+      <Id>recently-requested</Id>
+      <ArtworkLayout>vertical</ArtworkLayout>
+      <Title />
+    </SeerrRailPresentation>
+    <SeerrRailPresentation>
+      <Id>server-popular</Id>
+      <ArtworkLayout>vertical</ArtworkLayout>
+      <Title />
+    </SeerrRailPresentation>
+  </DiscoverRailPresentation>
+  <DetailRailPresentation>
+    <SeerrRailPresentation>
+      <Id>similar</Id>
+      <ArtworkLayout>vertical</ArtworkLayout>
+      <Title />
+    </SeerrRailPresentation>
+    <SeerrRailPresentation>
+      <Id>recommended</Id>
+      <ArtworkLayout>vertical</ArtworkLayout>
+      <Title />
+    </SeerrRailPresentation>
+  </DetailRailPresentation>
+  <ExtraRails />
+</PluginConfiguration>

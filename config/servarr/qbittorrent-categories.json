@@ -1,0 +1,8 @@
+{
+  "movies": {
+    "savePath": "/data/downloads/movies"
+  },
+  "tv": {
+    "savePath": "/data/downloads/tv"
+  }
+}

@@ -1,0 +1,11 @@
+<?xml version='1.0' encoding='utf-8'?>
+<Config>
+  <EnableDeletionSync>true</EnableDeletionSync>
+  <RadarrUrl>http://radarr:7878</RadarrUrl>
+  <RadarrApiKey />
+  <SonarrUrl>http://sonarr:8989</SonarrUrl>
+  <SonarrApiKey />
+  <JellyseerrUrl>http://jellyseerr:5055</JellyseerrUrl>
+  <JellyseerrApiKey />
+  <RemovalDebounceSeconds>20</RemovalDebounceSeconds>
+</Config>

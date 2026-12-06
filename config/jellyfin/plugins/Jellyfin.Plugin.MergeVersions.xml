@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<PluginConfiguration>
+  <LocationsExcluded>
+    <string>/data/downloads/movies</string>
+    <string>/data/downloads/tv</string>
+  </LocationsExcluded>
+</PluginConfiguration>

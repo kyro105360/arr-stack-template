@@ -1,0 +1,105 @@
+{
+  "repositories": [
+    {
+      "name": "Jellyfin Stable",
+      "url": "https://repo.jellyfin.org/files/plugin/manifest.json"
+    },
+    {
+      "name": "Moonbase",
+      "url": "https://raw.githubusercontent.com/Moonfin-Client/Plugin/refs/heads/master/manifest.json"
+    },
+    {
+      "name": "Seerr Discover",
+      "url": "https://omgwtfwow.github.io/jellyfin-plugin-seerr-discover/manifest.json"
+    },
+    {
+      "name": "Paradox Plugins",
+      "url": "https://www.iamparadox.dev/jellyfin/plugins/manifest.json"
+    },
+    {
+      "name": "n00bcodr Plugins",
+      "url": "https://raw.githubusercontent.com/n00bcodr/jellyfin-plugins/main/manifest.json"
+    },
+    {
+      "name": "Danieladov",
+      "url": "https://raw.githubusercontent.com/danieladov/JellyfinPluginManifest/master/manifest.json"
+    },
+    {
+      "name": "TorrentStream",
+      "url": "https://raw.githubusercontent.com/kyro105360/jellyfin-plugin-torrentstream/main/manifest.json"
+    },
+    {
+      "name": "AutoScan",
+      "url": "https://raw.githubusercontent.com/kyro105360/jellyfin-plugin-torrentstream/main/autoscan/manifest.json"
+    },
+    {
+      "name": "SeerrStream",
+      "url": "https://raw.githubusercontent.com/kyro105360/jellyfin-plugin-torrentstream/main/seerrstream/manifest.json"
+    },
+    {
+      "name": "Intro Skipper",
+      "url": "https://intro-skipper.org/manifest.json"
+    },
+    {
+      "name": "SubBuzz",
+      "url": "https://raw.githubusercontent.com/josdion/subbuzz/master/repo/jellyfin_12.json"
+    }
+  ],
+  "plugins": [
+    {
+      "name": "AutoScan (playback-aware)",
+      "guid": "34c7bf1e-18be-4697-8dbc-2965e8d35c59",
+      "repository": "AutoScan"
+    },
+    {
+      "name": "Custom Tabs",
+      "guid": "fbacd0b6-fd46-4a05-b0a4-2045d6a135b0",
+      "repository": "Paradox Plugins"
+    },
+    {
+      "name": "Imported Version Priority",
+      "guid": "9ac46a07-49d2-4678-9fd1-319dc672a195",
+      "repository": "TorrentStream"
+    },
+    {
+      "name": "Intro Skipper",
+      "guid": "c83d86bb-a1e0-4c35-a113-e2101cf4ee6b",
+      "repository": "Intro Skipper"
+    },
+    {
+      "name": "Merge Versions",
+      "guid": "f21bbed8-3a97-4d8b-88b2-48aaa65427cb",
+      "repository": "Danieladov"
+    },
+    {
+      "name": "Moonbase",
+      "guid": "8c5d0e91-4f2a-4b6d-9e3f-1a7c8d9e0f2b",
+      "repository": "Moonbase"
+    },
+    {
+      "name": "Open Subtitles",
+      "guid": "4b9ed42f-5185-48b5-9803-6ff2989014c4",
+      "repository": "Jellyfin Stable"
+    },
+    {
+      "name": "Seerr Discover",
+      "guid": "2f0b9bb0-8d9d-4c6f-8ad7-6f23a3bb71b0",
+      "repository": "Seerr Discover"
+    },
+    {
+      "name": "SeerrStream",
+      "guid": "c9310b2a-7d94-4e0b-9ab4-86f49e283c11",
+      "repository": "SeerrStream"
+    },
+    {
+      "name": "TorrentStream (experimental)",
+      "guid": "5dcae3fc-a348-4d02-815d-303912fdb1a6",
+      "repository": "TorrentStream"
+    },
+    {
+      "name": "SubBuzz",
+      "guid": "5aeab01b-2ef8-45c6-bb6b-16ce9cb268d4",
+      "repository": "SubBuzz"
+    }
+  ]
+}

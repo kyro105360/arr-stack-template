@@ -1,0 +1,37 @@
+[
+  {
+    "name": "1337x",
+    "definition": "1337x",
+    "enabled": true,
+    "minimumSeeders": 5,
+    "useFlareSolverr": true
+  },
+  {
+    "name": "EZTV",
+    "definition": "eztv",
+    "enabled": true,
+    "minimumSeeders": 5,
+    "useFlareSolverr": true
+  },
+  {
+    "name": "Nyaa.si",
+    "definition": "nyaasi",
+    "enabled": true,
+    "minimumSeeders": 5,
+    "useFlareSolverr": false
+  },
+  {
+    "name": "Shana Project",
+    "definition": "shanaproject",
+    "enabled": true,
+    "minimumSeeders": 5,
+    "useFlareSolverr": false
+  },
+  {
+    "name": "The Pirate Bay",
+    "definition": "thepiratebay",
+    "enabled": true,
+    "minimumSeeders": 5,
+    "useFlareSolverr": true
+  }
+]

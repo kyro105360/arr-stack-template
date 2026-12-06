@@ -1,0 +1,8 @@
+mediaType: SHOWS
+rules:
+  - "0":
+      - firstValue: Jellyfin.sw_lastEpisodeAddedAt
+        action: BEFORE
+        customValue:
+          type: custom_days
+          value: "23"

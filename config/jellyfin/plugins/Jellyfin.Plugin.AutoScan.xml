@@ -1,0 +1,9 @@
+<?xml version='1.0' encoding='utf-8'?>
+<Config>
+  <Enabled>true</Enabled>
+  <DownloadDirectories>/data/downloads/movies; /data/downloads/tv; /data/media/movies; /data/media/tv</DownloadDirectories>
+  <ScanIntervalSeconds>10</ScanIntervalSeconds>
+  <IdleGraceSeconds>30</IdleGraceSeconds>
+  <Extensions>.mkv;.mp4;.avi;.m4v;.mov;.ts;.webm;.srt;.ass;.ssa;.sub;.idx;.vtt;.sup</Extensions>
+  <FetchSubtitlesAfterScan>true</FetchSubtitlesAfterScan>
+</Config>

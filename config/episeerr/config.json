@@ -1,0 +1,40 @@
+{
+  "rules": {
+    "default": {
+      "get_type": "episodes",
+      "get_count": 1,
+      "keep_type": "episodes",
+      "keep_count": 1,
+      "action_option": "search",
+      "monitor_watched": false,
+      "grace_watched": null,
+      "grace_unwatched": null,
+      "dormant_days": null,
+      "grace_scope": "series",
+      "series": {},
+      "dry_run": false
+    },
+    "one_at_a_time": {
+      "description": "",
+      "get_type": "episodes",
+      "get_count": 1,
+      "keep_type": "episodes",
+      "keep_count": 1,
+      "action_option": "search",
+      "monitor_watched": true,
+      "grace_watched": null,
+      "grace_unwatched": null,
+      "dormant_days": null,
+      "grace_scope": "series",
+      "keep_pilot": true,
+      "release_keep_on_finale": false,
+      "unmonitor_on_series_ended": false,
+      "always_have": "e1+",
+      "dry_run": false,
+      "season_prefetch_lead": 0,
+      "series": {}
+    }
+  },
+  "default_rule": "one_at_a_time",
+  "tag_migration_complete": true
+}

@@ -1,0 +1,47 @@
+<?xml version='1.0' encoding='utf-8'?>
+<PluginConfiguration>
+  <EnableAddic7ed>true</EnableAddic7ed>
+  <EnableOpenSubtitles>true</EnableOpenSubtitles>
+  <EnablePodnapisiNet>false</EnablePodnapisiNet>
+  <EnableSubf2m>true</EnableSubf2m>
+  <EnableSubdlCom>true</EnableSubdlCom>
+  <EnableSubscene>false</EnableSubscene>
+  <EnableSubSource>true</EnableSubSource>
+  <EnableSubssabbz>true</EnableSubssabbz>
+  <EnableSubsunacsNet>true</EnableSubsunacsNet>
+  <EnableTitloviCom>false</EnableTitloviCom>
+  <EnableYavkaNet>false</EnableYavkaNet>
+  <EnableYifySubtitles>true</EnableYifySubtitles>
+  <HashMatchByScore>100</HashMatchByScore>
+  <MinScore>50</MinScore>
+  <OpenSubUserName />
+  <OpenSubPassword />
+  <OpenSubApiKey />
+  <OpenSubToken />
+  <OpenSubUseHash>true</OpenSubUseHash>
+  <SubEncoding>
+    <DefaultEncoding>utf-8</DefaultEncoding>
+    <AutoDetectEncoding>true</AutoDetectEncoding>
+  </SubEncoding>
+  <SubPostProcessing>
+    <EncodeSubtitlesToUTF8>true</EncodeSubtitlesToUTF8>
+    <AdjustDuration>false</AdjustDuration>
+    <AdjustDurationCps>15</AdjustDurationCps>
+    <AdjustDurationExtendOnly>true</AdjustDurationExtendOnly>
+  </SubPostProcessing>
+  <Cache>
+    <Subtitle>true</Subtitle>
+    <SubLifeInMinutes>10080</SubLifeInMinutes>
+    <Search>true</Search>
+    <SearchLifeInMinutes>240</SearchLifeInMinutes>
+    <BasePath>/cache/subbuzz</BasePath>
+  </Cache>
+  <SubdlApiKey />
+  <SubSourceApiKey />
+  <TitloviUserName />
+  <TitloviPassword />
+  <TitloviToken />
+  <TitloviUserId>0</TitloviUserId>
+  <TitloviTokenExpiration />
+  <SubtitleInfoWithHtml>false</SubtitleInfoWithHtml>
+</PluginConfiguration>
