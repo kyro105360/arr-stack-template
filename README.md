@@ -61,6 +61,8 @@ Complete the initial setup:
 
 Moonfin Web is served by the official Moonbase plugin installed by the configurator. Maintainerr's imported groups start disabled; review them before enabling. If you use Tdarr, add its libraries and processing flows in Tdarr. Finish any EpiSeerr service-specific settings in its UI.
 
+Moonfin early playback during an active torrent requires qBittorrent and the TorrentStream, SeerrStream, and AutoScan plugins. Add PIA credentials to start qBittorrent behind Gluetun; `configure-stack.sh` installs and links the plugins. See the [plugin requirements and setup](https://github.com/kyro105360/jellyfin-plugin-torrentstream#moonfin-early-playback). Playback becomes available only after Jellyfin indexes the file and enough startup data is verified.
+
 With VPN enabled, if qBittorrent setup cannot find its temporary password, get it with `docker compose -f compose.yaml -f compose.nvidia.yaml --profile vpn logs qbittorrent`, sign in at `http://localhost:8081`, set the WebUI credentials to the values in `.env`, then rerun the configurator.
 
 ## VPN port forwarding
